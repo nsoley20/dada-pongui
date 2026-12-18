@@ -1,0 +1,28 @@
+# Dépôt public : seuls le site en ligne et ses réglages sont suivis.
+# La charte PDF, les logos et photos d'origine, les maquettes, les captures
+# et les archives restent sur l'ordinateur.
+/*
+.vercel
+!/.gitignore
+!/.vercelignore
+!/index.html
+!/vercel.json
+!/assets
+/assets/*
+!/assets/charte
+!/assets/img
+!/assets/polices
+!/assets/vendor
+/assets/charte/*
+!/assets/charte/dada-debout-face-800.webp
+!/assets/charte/dada-debout-face-1200.webp
+!/assets/charte/dada-debout-face-1728.webp
+!/assets/charte/dada-debout-trois-quarts-800.webp
+!/assets/charte/dada-debout-trois-quarts-1200.webp
+!/assets/charte/dada-debout-trois-quarts-1728.webp
+!/assets/charte/dada-face.jpg
+!/assets/charte/dp-favicon.svg
+!/assets/charte/dp-monogramme-blanc.svg
+/assets/img/*
+!/assets/img/cover-chantre.webp
+!/assets/img/cover-regard.webp

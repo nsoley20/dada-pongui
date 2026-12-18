@@ -1,0 +1,25 @@
+# Envoi vers Vercel : seule la page et les fichiers qu'elle affiche partent.
+# Tout le reste (charte PDF, originaux, maquettes, archives) reste sur l'ordinateur.
+# Les dossiers s'écrivent sans barre finale : Vercel les teste ainsi.
+/*
+!/index.html
+!/vercel.json
+!/assets
+/assets/*
+!/assets/charte
+!/assets/img
+!/assets/polices
+!/assets/vendor
+/assets/charte/*
+!/assets/charte/dada-debout-face-800.webp
+!/assets/charte/dada-debout-face-1200.webp
+!/assets/charte/dada-debout-face-1728.webp
+!/assets/charte/dada-debout-trois-quarts-800.webp
+!/assets/charte/dada-debout-trois-quarts-1200.webp
+!/assets/charte/dada-debout-trois-quarts-1728.webp
+!/assets/charte/dada-face.jpg
+!/assets/charte/dp-favicon.svg
+!/assets/charte/dp-monogramme-blanc.svg
+/assets/img/*
+!/assets/img/cover-chantre.webp
+!/assets/img/cover-regard.webp

@@ -275,8 +275,8 @@
     --i: calc(var(--cap) / 4);                       /* l'interligne */
     --fig-l: min(100vw, 470px);                      /* le cadre entier du détouré (3 × 4), marges transparentes comprises */
     --fig-h: calc(var(--fig-l) * 4 / 3);
-    --ox: 50vw;                                      /* le centre de la portée, pour l'écran de chargement */
-    --oy: calc(72px + 44px + var(--i) * 1.2 + var(--cap) / 2);
+    --ox: 50vw;                                      /* l'écran de chargement : le milieu de sa portée */
+    --oy: 46%;                                       /* (une page à part, au milieu de l'écran ; sur grand écran, à hauteur de ses yeux) */
   }
   .carte {
     position: relative;
@@ -476,7 +476,6 @@
   @media (max-width: 860px) {
     :root {
       --fig-l: min(100vw, 470px, calc((100svh - 250px) * .75));
-      --oy: calc(60px + 44px + var(--i) * 1.2 + var(--cap) / 2);
     }
     .carte { padding-top: 60px; }
     /* Les paroles remontent dans le fondu du détouré, devant lui */
@@ -1320,6 +1319,11 @@
     letter-spacing: .12em;
     white-space: nowrap;
   }
+  /* Sur une colonne, sa rangée est réservée dès le départ : quand le script arrive tard (réseau lent,
+     après l'affichage de secours), le nom et sa photo ne descendent plus d'un coup */
+  @media not all and (min-width: 1100px) and (min-aspect-ratio: 6/5) {
+    .mouvement #accueil::before { content: ""; grid-column: 2; grid-row: 1; height: calc(44px + var(--i) * 1.2); }
+  }
   @media (min-width: 1100px) and (min-aspect-ratio: 6/5) {
     .cordes-tete {
       grid-column: nom-start / ovale-start;
@@ -1416,6 +1420,27 @@
   .objet .tete { fill: #fff; stroke: none; }
   @keyframes balance { from { transform: rotateY(-35deg); } to { transform: rotateY(35deg); } }
   .charge .objet:first-child { animation: balance .8s ease-in-out infinite alternate; }
+  /* Sur une colonne (téléphone, tablette en portrait), c'est une page à part : unie, avec sa propre
+     portée au milieu de l'écran. Quand tout est prêt, cette portée monte à la place de celle du nom,
+     puis l'écran s'efface ; l'accueil n'entre qu'ensuite. Rien du chargement ne passe sur l'accueil. */
+  @media not all and (min-width: 1100px) and (min-aspect-ratio: 6/5) {
+    .charge .chargement { background: var(--bleu); }
+  }
+  .charge-portee {
+    --l: rgb(255 255 255 / .46);   /* le trait des cordes au repos, comme sur l'accueil */
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--oy);
+    height: calc(4 * var(--i) + 1px);
+    margin-top: calc(-2 * var(--i));
+    background:
+      linear-gradient(var(--l), var(--l)) 0 0 / 100% 1px no-repeat,
+      linear-gradient(var(--l), var(--l)) 0 25% / 100% 1px no-repeat,
+      linear-gradient(var(--l), var(--l)) 0 50% / 100% 1px no-repeat,
+      linear-gradient(var(--l), var(--l)) 0 75% / 100% 1px no-repeat,
+      linear-gradient(var(--l), var(--l)) 0 100% / 100% 1px no-repeat;
+  }
 
   /* ===== Le passage vers « Dada » : elle se tourne vers vous =====
      Le passeur porte les deux détourés au-dessus des sections : de trois-quarts (l'accueil),
@@ -2585,46 +2610,66 @@ function lancerScenes() {
       if (lenis) lenis.start();
     };
 
-    // La note devient sa présence : sa hampe rentre, sa tête s'efface dans la lumière qui
-    // s'allume, et elle se lève à sa place ; son nom sort de derrière elle
+    // Sur une colonne, l'écran de chargement a sa propre portée, au milieu de l'écran (voir le CSS)
+    let porteeCharge = null;
+    // La portée qui se trace pendant le chargement : sur grand écran, celle de l'accueil ; sur une colonne, la sienne
+    const tracer = (v, duree) => (scinde
+      ? G.to(instrument.scene, { trace: v, duration: duree, ease: 'power2.out' })
+      : G.to(porteeCharge, { scaleX: v, duration: duree, ease: 'power2.out' }));
+
+    // Grand écran : la note devient sa présence. Sa hampe rentre, sa tête s'efface dans la lumière
+    // qui s'allume, et elle se lève à sa place ; son nom sort de derrière elle.
+    // Sur une colonne, le chargement s'achève d'abord : sa portée monte à la place de celle du nom (la
+    // note s'y efface en route), puis l'écran s'efface sur la portée de l'accueil, déjà tracée dessous
+    // et à la même place. Elle se lève ensuite, et son nom s'écrit sur la portée.
     const lever = () => {
       const note = objets[3];
       const t = jouer(G.timeline({ onComplete: finir }));
       t.to(note.querySelector('.crochet'), { opacity: 0, duration: .16, ease: 'power1.in' }, 0)
-        .to(note.querySelector('.hampe'), { scaleY: 0, transformOrigin: '50% 100%', duration: .34, ease: 'power3.in' }, 0)
-        .to(note, scinde ? { scale: 1.7, opacity: 0, duration: .8, ease: 'power2.out' } : { scale: 1.3, opacity: 0, duration: .32, ease: 'power1.in' }, scinde ? .3 : .2)
-        .fromTo(halo, { opacity: 0, scale: .55 }, { opacity: 1, scale: 1, duration: 1.8, ease: 'expo.out' }, .3)
-        .fromTo(ombre, { opacity: 0 }, { opacity: 1, duration: 1.8, ease: 'power1.out' }, .3)
-        // Elle monte de sous le bord de l'écran ; le fondu, bref, ne laisse pas voir la portée à travers elle
-        .fromTo(photo, { opacity: 0, y: () => Math.round(innerHeight * .2) }, { opacity: 1, duration: .4, ease: 'power1.out' }, .42)
-        .to(photo, { y: 0, duration: 1.9, ease: 'expo.out' }, .42)
-        .add(() => jouer(tNom).play(0), .86)   // elle est presque levée : le nom sort de derrière elle
-        .add(() => instrument && instrument.accord(.9), 1.02);
-      // Sur une colonne, la portée est au-dessus d'elle : la tête de note descend jusqu'à son
-      // visage en s'ouvrant, et elle se lève là. On peut défiler sans attendre qu'elle soit posée.
-      if (!scinde) {
+        .to(note.querySelector('.hampe'), { scaleY: 0, transformOrigin: '50% 100%', duration: .34, ease: 'power3.in' }, 0);
+      let a = .3;   // l'accueil commence à entrer
+      if (scinde) {
+        t.to(note, { scale: 1.7, opacity: 0, duration: .8, ease: 'power2.out' }, .3);
+      } else {
         const groupe = chargement.querySelector('.objets');
-        const ro = groupe.getBoundingClientRect();
-        const rp = photo.getBoundingClientRect();
-        t.to(groupe, {
-          x: rp.left + rp.width * .47 - (ro.left + ro.width / 2),
-          y: rp.top + rp.height * .3 - (ro.top + ro.height * .786),
-          scale: 2, transformOrigin: '50% 78.6%', duration: .6, ease: 'power2.inOut',
-        }, 0)
-          .add(() => { racine.classList.remove('charge'); if (lenis) lenis.start(); }, 1.15);
+        const dy = accueil.querySelector('.portee-nom').getBoundingClientRect().top - porteeCharge.getBoundingClientRect().top;
+        t.to(note, { opacity: 0, duration: .3, ease: 'power1.in' }, .1)
+          .to([groupe, porteeCharge], { y: dy, duration: .7, ease: 'power3.inOut' }, .12)
+          .to(chargement, { opacity: 0, duration: .3, ease: 'power1.out' }, .8)
+          .add(() => { racine.classList.remove('charge'); if (lenis) lenis.start(); }, 1.1);   // on peut défiler
+        a = .85;
       }
+      t.fromTo(halo, { opacity: 0, scale: .55 }, { opacity: 1, scale: 1, duration: 1.8, ease: 'expo.out' }, a)
+        .fromTo(ombre, { opacity: 0 }, { opacity: 1, duration: 1.8, ease: 'power1.out' }, a)
+        // Elle monte de sous le bord de l'écran ; le fondu, bref, ne laisse pas voir la portée à travers elle
+        .fromTo(photo, { opacity: 0, y: () => Math.round(innerHeight * .2) }, { opacity: 1, duration: .4, ease: 'power1.out' }, a + .12)
+        .to(photo, { y: 0, duration: 1.9, ease: 'expo.out' }, a + .12)
+        .add(() => jouer(tNom).play(0), a + .56)   // elle est presque levée : le nom sort de derrière elle
+        .add(() => instrument && instrument.accord(.9), a + .72);
     };
 
     if (ouvrir) {
       if (lenis) lenis.stop();
       G.set([photo, halo, ombre], { opacity: 0 });
       G.set(nom, { autoAlpha: 0 });   // le nom attend son entrée, derrière elle
-      instrument.scene.trace = 0;
-      // Les objets se placent au centre exact de la portée
+      // Tout ce que l'ouverture fait entrer se cache ici, d'un coup. Les « fromTo » de tNom devraient
+      // le faire, mais GSAP remet parfois leur premier rendu à plus tard, et il n'arrivait pas toujours :
+      // ses rôles, « Inviter Dada », « Effleurez la portée », le logo et le menu se voyaient alors
+      // sous l'écran de chargement (une fois sur quatre environ)
+      G.set(['#accueil .paroles > *', '.cordes-tete', '.dp-accueil', '.panneau > .nav a', '.menu-accueil'], { opacity: 0 });
       const rb = accueil.querySelector('.portee-nom').getBoundingClientRect();
-      chargement.style.setProperty('--ox', (rb.left + rb.width / 2) + 'px');
-      chargement.style.setProperty('--oy', (rb.top + rb.height / 2) + 'px');
-      chargement.style.setProperty('--i', (rb.height / 4) + 'px');
+      chargement.style.setProperty('--i', (rb.height / 4) + 'px');   // l'interligne de la portée du nom
+      if (scinde) {
+        // Les objets se placent au centre exact de la portée, à hauteur de ses yeux
+        instrument.scene.trace = 0;
+        chargement.style.setProperty('--ox', (rb.left + rb.width / 2) + 'px');
+        chargement.style.setProperty('--oy', (rb.top + rb.height / 2) + 'px');
+      } else {
+        porteeCharge = document.createElement('div');
+        porteeCharge.className = 'charge-portee';
+        chargement.prepend(porteeCharge);
+        G.set(porteeCharge, { scaleX: 0 });
+      }
 
       // « Prêt » : la police du nom et son portrait sont là (4,5 s au plus)
       let pret = false;
@@ -2634,7 +2679,7 @@ function lancerScenes() {
         .catch(() => {})
         .then(() => { pret = true; });
 
-      const traceDebut = jouer(G.to(instrument.scene, { trace: .9, duration: 2.1, ease: 'power2.out' }));
+      const traceDebut = jouer(tracer(.9, 2.1));
       // Chaque objet entre par la tranche, se montre, repart par l'autre ; quand tout est prêt, la note se pose
       // Sur une colonne, dès que tout est prêt, la note vient aussitôt : un objet de plus, au plus
       const suivant = (k) => (pret && !scinde ? 3 : k);
@@ -2648,7 +2693,7 @@ function lancerScenes() {
           // La portée finit de se tracer avec la note. Le premier tracé, plus long, s'arrête là : quand
           // tout est vite prêt (téléphone), il la ramenait à .9, et les cordes ne se pinçaient plus
           traceDebut.kill();
-          t.to(instrument.scene, { trace: 1, duration: .8, ease: 'power2.out' }, 0)
+          t.add(tracer(1, .8), 0)
             .add(lever, '+=.12');
         } else {
           t.to(o, { rotationY: 90, duration: .26, ease: 'power2.in' }, '+=.14')

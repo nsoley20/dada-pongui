@@ -823,6 +823,11 @@
     height: clamp(300px, 31vw, 480px);
     box-shadow: 0 30px 50px -22px rgba(2, 10, 26, .7);
   }
+  /* Tant que sa couverture n'est pas arrivée (réseau très lent), le livre montre déjà ses couleurs,
+     floues, et non ses pages blanches : un aperçu de quelques octets, dans la page même */
+  .couverture { background: center / cover no-repeat; }
+  .couverture[src$="cover-regard.webp"] { background-image: url("data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADwAwCdASoMABIAPtFWo0uoJKMhsAgBABoJYgBTAAegnlA0dpIbnR5gAP7DFzvD5X6bjqNXjxT0hb/a/9TBYsKh+iMdLg5jbVEVU10NnWXwrqw9svCevbLA7gAAAA=="); }
+  .couverture[src$="cover-chantre.webp"] { background-image: url("data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAADwAwCdASoMABIAPtFUo0uoJKMhsAgBABoJaACdGuAAXDoXn3A9J0qAAPff8vE9lWO/tNZuzCQThtIMTpB37+F3qL1gR50ZcO9LrNCaNf4Vpwhgq1KV1gWUrnBXwKS1tbkM+XBOl+wNFMca4PdgkhsmPaxAEXlsfsnaKUpIAAA="); }
   .livre h3 { max-width: 15em; font-size: clamp(26px, 2.2vw, 34px); line-height: 1.12; letter-spacing: -.01em; }   /* titre 3 : Aeonik dans la charte */
   .sous-titre { margin: 8px 0 18px; font-size: clamp(20px, 1.5vw, 24px); font-weight: 400; line-height: 1.35; }
   .livre p:not(.sous-titre):not(.actions) { max-width: 30em; margin: 0 0 8px; }
@@ -4312,6 +4317,25 @@ document.querySelectorAll('.livre').forEach((livre) => {
     objet.style.removeProperty('--ry');
   });
 });
+/* Leurs couvertures. Chargées « à la demande », elles n'arrivaient qu'une fois les livres à l'écran :
+   on voyait d'abord leurs pages, sans couverture (surtout en y allant d'un coup, par « Découvrir ses
+   livres » ou le menu). Elles se chargent donc dès que la page est servie (après elle : elles ne lui
+   prennent rien), et tout de suite quand on demande les livres ; puis elles se décodent d'avance,
+   sinon le premier passage les montrait encore blanches un instant. */
+{
+  const couvertures = [...document.querySelectorAll('img.couverture[loading="lazy"]')];
+  const demande = (e) => { if (e.target instanceof Element && e.target.closest('a[href="#livres"]')) charger(); };
+  const charger = () => {
+    couvertures.forEach((im) => { im.loading = 'eager'; im.decode().catch(() => {}); });
+    removeEventListener('load', charger);
+    removeEventListener('pointerdown', demande, true);
+  };
+  if (document.readyState === 'complete') charger();
+  else {
+    addEventListener('load', charger);
+    addEventListener('pointerdown', demande, { capture: true, passive: true });
+  }
+}
 
 /* « Demander une formation », « conférencière » : le bon type d'événement est déjà coché */
 document.querySelectorAll('[data-type]').forEach((a) => {

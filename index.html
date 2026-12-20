@@ -1720,6 +1720,74 @@
     .voile, .portee, .cordes-toile, .cordes-tete, .chargement, .passeur { display: none !important; }
     .scenes main { overflow: visible !important; border-radius: 0 !important; box-shadow: none !important; }
   }
+  /* blog:debut */
+  /* ===== Le blog : ses derniers articles, entre les livres et l'invitation =====
+     La fabrication (scripts/construire.mjs) écrit la section entre ses repères ; tant qu'il n'y a
+     aucun article, elle retire tout ce qui est entre repères : la section, ses liens « Blog » et ces
+     styles. Le vocabulaire du blog (maquette accueil-blog-v2) : le dernier article sur une carte,
+     le blanc de la charte posé sur le bleu ; les deux suivants en lignes sur le bleu. Tout est rangé
+     sous .blog-accueil, qui ne touche rien d'autre de la page ; .bleu, .titre, .btn, .lien et
+     .capitales servent tels quels. */
+  .blog-accueil { padding: clamp(88px, 11vw, 160px) var(--marge); }
+  .blog-accueil .ba-tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px 40px;
+    margin-bottom: clamp(40px, 6vw, 80px);
+  }
+  .blog-accueil .ba-tete p { margin: 0; font-size: clamp(19px, 1.5vw, 22px); color: var(--encre-2); }
+  .blog-accueil .ba-corps { display: grid; gap: clamp(28px, 4vw, 56px); }
+  /* Le titre d'un article : Bastia, comme sur le blog ; un mot trop long passe à la ligne
+     plutôt que d'élargir la page */
+  .blog-accueil h3 { font-family: var(--serif); font-weight: 600; overflow-wrap: anywhere; }
+  .blog-accueil .ba-date { margin: 0; color: var(--encre-2); }
+
+  /* La une : le dernier article sur une carte ; toute la carte est le lien */
+  .blog-accueil .ba-une {
+    --encre-2: #3B4A80;                    /* comme sur le papier : 6,3:1 sur le blanc de la charte */
+    display: grid;
+    gap: 18px;
+    padding: 12px 12px 26px;
+    border-radius: var(--coin);
+    background: var(--bleu-pale);
+    color: var(--bleu);
+    text-decoration: none;
+    box-shadow: 0 34px 60px -34px rgb(2 10 26 / .75);
+  }
+  .blog-accueil .ba-une img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 22%; border-radius: calc(var(--coin) - 6px); }
+  .blog-accueil .ba-texte { display: grid; gap: 12px; padding: 6px 10px 0; }
+  .blog-accueil .ba-une h3 { font-size: clamp(30px, 3.4vw, 54px); line-height: 1.05; letter-spacing: -.015em; }
+  /* Sur la carte pâle, le bouton est bleu */
+  .blog-accueil .ba-une .btn { --btn: var(--bleu); --btn-texte: #fff; --btn-survol: var(--bleu-fonce); justify-self: start; margin-top: 8px; }
+
+  /* Les deux suivants : des lignes sur le bleu, leur photo en vignette à droite */
+  .blog-accueil .ba-liste { margin: 0; padding: 0; list-style: none; }
+  .blog-accueil .ba-liste li { border-top: 1px solid var(--filet); }
+  .blog-accueil .ba-liste a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; padding: 20px 0 24px; text-decoration: none; }
+  .blog-accueil .ba-liste .ba-date { grid-column: 1; margin-bottom: 9px; }
+  .blog-accueil .ba-liste h3 { grid-column: 1; font-size: 24px; line-height: 1.12; letter-spacing: -.01em; }
+  .blog-accueil .ba-liste img { grid-column: 2; grid-row: 1 / span 2; align-self: start; width: 96px; height: 96px; object-fit: cover; object-position: 50% 25%; border-radius: 16px; }
+  .blog-accueil .ba-tous { margin: 0; padding-top: 22px; border-top: 1px solid var(--filet); }
+
+  /* Au survol, le titre se souligne, et le bouton de la carte se remplit. Au clavier, le contour
+     entoure la carte en blanc : de sa couleur (le bleu), il disparaîtrait sur le bleu. */
+  .blog-accueil .ba-une:hover h3,
+  .blog-accueil .ba-liste a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .14em; }
+  .blog-accueil .ba-une:hover .btn::before { opacity: 1; }
+  .blog-accueil .ba-une:focus-visible { outline-color: #fff; }
+
+  /* Grand écran : la carte à gauche ; à droite, les suivants et « Tous les articles » */
+  @media (min-width: 900px) {
+    .blog-accueil .ba-corps { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+    .blog-accueil .ba-une { padding: 14px 14px 30px; }
+    .blog-accueil .ba-une img { aspect-ratio: 16 / 10; }
+    .blog-accueil .ba-texte { gap: 16px; padding: 8px 16px 0; }
+    .blog-accueil .ba-liste h3 { font-size: 26px; }
+    .blog-accueil .ba-liste img { width: 112px; height: 112px; border-radius: 18px; }
+  }
+  /* blog:fin */
 </style>
 </head>
 <body>
@@ -1764,6 +1832,7 @@
     <a href="#dada">Dada</a>
     <a href="#formation">Formation des chantres</a>
     <a href="#livres">Livres</a>
+    <!-- blog:debut --><a href="#blog">Blog</a><!-- blog:fin -->
   </nav>
   <a class="btn" href="#inviter">Inviter Dada</a>
   <button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu">Menu</button>
@@ -1778,6 +1847,7 @@
     <li><a href="#dada">Dada</a></li>
     <li><a href="#formation">Formation des chantres</a></li>
     <li><a href="#livres">Livres</a></li>
+    <!-- blog:debut --><li><a href="#blog">Blog</a></li><!-- blog:fin -->
   </ul>
   <a class="btn" href="#inviter">Inviter Dada</a>
 </nav>
@@ -1803,6 +1873,7 @@
         <a href="#dada">Dada</a>
         <a href="#formation">Formation des chantres</a>
         <a href="#livres">Livres</a>
+        <!-- blog:debut --><a href="#blog">Blog</a><!-- blog:fin -->
       </nav>
 
       <div class="centre">
@@ -1942,6 +2013,9 @@
     <p class="livres-note">Aucun paiement en ligne&nbsp;: chaque commande se confirme directement par WhatsApp ou par e-mail. Les deux livres sont aussi en librairie à Libreville.</p>
   </section>
 
+  <!-- blog:debut -->
+  <!-- blog:section -->
+  <!-- blog:fin -->
   <!-- ===== Inviter Dada : une lettre à Dada ===== -->
   <section class="inviter papier" id="inviter" aria-labelledby="inviter-titre">
     <div class="inviter-tete">
@@ -2002,6 +2076,7 @@
       <a href="#dada">Dada</a>
       <a href="#formation">Formation des chantres</a>
       <a href="#livres">Livres</a>
+      <!-- blog:debut --><a href="#blog">Blog</a><!-- blog:fin -->
       <a href="#inviter">Inviter Dada</a>
     </nav>
     <p>© <span id="annee">2026</span></p>

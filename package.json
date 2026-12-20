@@ -1,0 +1,22 @@
+{
+  "name": "dada-pongui",
+  "private": true,
+  "type": "module",
+  "description": "Site de Dada Pongui : la page d’accueil, le blog fabriqué à chaque publication et son back office.",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "construire": "node --env-file-if-exists=.env.local scripts/construire.mjs",
+    "essai": "node scripts/essai-local.mjs",
+    "servir": "node scripts/servir.mjs",
+    "migrer": "node --env-file-if-exists=.env.local scripts/migrer.mjs",
+    "test": "node --test \"tests/**/*.test.js\""
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}

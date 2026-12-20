@@ -58,6 +58,11 @@ test('mise bout à bout, vide et null', () => {
   assert.equal(morceauxEnHtml(null), '');
 });
 
+test('un élément null dans la liste est ignoré', () => {
+  assert.equal(morceauxEnHtml([null, { texte: 'a' }, undefined]), 'a');
+  assert.equal(texteDesMorceaux([null, { texte: 'a' }, undefined]), 'a');
+});
+
 test('texteDesMorceaux', () => {
   assert.equal(texteDesMorceaux([{ texte: 'a' }, { texte: 'b', gras: true }]), 'ab');
   assert.equal(texteDesMorceaux(null), '');

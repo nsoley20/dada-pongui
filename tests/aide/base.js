@@ -14,7 +14,7 @@ function nombresDeBase(resultat) {
 
 // Base d’essai en mémoire : PGlite, branchée à la place de Neon, migrations passées.
 export async function baseEssai() {
-  const db = new PGlite();
+  const db = new PGlite({ parsers: { 20: (x) => x } });
   brancher({
     requete: async (texte, valeurs) => nombresDeBase(await db.query(texte, valeurs)),
     lot: (liste) =>

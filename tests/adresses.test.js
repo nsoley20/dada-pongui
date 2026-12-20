@@ -41,6 +41,11 @@ test('un seul mot très long est coupé à 80', () => {
   assert.equal(adresseDepuisTitre('a'.repeat(200)).length, 80);
 });
 
+test('titre long : coupé au dernier mot entier, puis page réservée en minuscules', () => {
+  assert.equal(adresseDepuisTitre('abcdef '.repeat(15)), Array(11).fill('abcdef').join('-'));
+  assert.equal(adresseDepuisTitre('Page'), 'page');
+});
+
 test('adresseLibre', () => {
   assert.equal(adresseLibre('noel', []), 'noel');
   assert.equal(adresseLibre('page', []), 'page-2');

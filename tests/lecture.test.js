@@ -14,6 +14,11 @@ test('compterMots', () => {
   assert.equal(compterMots('peut-être 2026 !'), 2);
 });
 
+test('compterMots : texte décomposé (NFD)', () => {
+  assert.equal(compterMots('été'.normalize('NFD')), 1);
+  assert.equal(compterMots('l’éléphant à côté'.normalize('NFD')), 3);
+});
+
 test('seuils de minutes', () => {
   assert.equal(minutesDeLecture({ blocs: [] }), 1);
   assert.equal(minutesDeLecture({ blocs: [para(200)] }), 1);

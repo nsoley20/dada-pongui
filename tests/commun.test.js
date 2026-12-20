@@ -112,8 +112,17 @@ test('imagePhoto : chaque attribut est échappé', () => {
   const photo = { id: '"><script>', url_grande: 'https://essai.invalid/x.jpg', largeur: '1" onload="x', hauteur: '<2>' };
   assert.equal(
     imagePhoto(photo, { sizes: '"><i>', chargement: '"x' }),
-    '<img src="/blog/photos/&quot;&gt;&lt;script&gt;-800.jpg" srcset="/blog/photos/&quot;&gt;&lt;script&gt;-800.jpg 800w, /blog/photos/&quot;&gt;&lt;script&gt;-1600.jpg 1600w" sizes="&quot;&gt;&lt;i&gt;" width="1&quot; onload=&quot;x" height="&lt;2&gt;" alt="" decoding="async" loading="&quot;x">',
+    '<img src="/blog/photos/&quot;&gt;&lt;script&gt;-800.jpg" srcset="/blog/photos/&quot;&gt;&lt;script&gt;-800.jpg NaNw, /blog/photos/&quot;&gt;&lt;script&gt;-1600.jpg 1&quot; onload=&quot;xw" sizes="&quot;&gt;&lt;i&gt;" width="1&quot; onload=&quot;x" height="&lt;2&gt;" alt="" decoding="async" loading="&quot;x">',
   );
+});
+
+test('imagePhoto : le srcset annonce les vraies largeurs', () => {
+  const srcset = (photo) => imagePhoto(photo, { sizes: '100vw' }).match(/srcset="([^"]*)"/)[1];
+  assert.equal(srcset(PHOTO), '/blog/photos/p1-800.webp 800w, /blog/photos/p1-1600.webp 1600w');
+  assert.equal(srcset({ ...PHOTO, largeur: 1200, hauteur: 1600 }), '/blog/photos/p1-800.webp 600w, /blog/photos/p1-1600.webp 1200w');
+  assert.equal(srcset({ ...PHOTO, largeur: 1600, hauteur: 900 }), '/blog/photos/p1-800.webp 800w, /blog/photos/p1-1600.webp 1600w');
+  assert.equal(srcset({ ...PHOTO, largeur: 500, hauteur: 400 }), '/blog/photos/p1-800.webp 500w, /blog/photos/p1-1600.webp 500w');
+  assert.equal(srcset({ ...PHOTO, largeur: 1000, hauteur: 1333 }), '/blog/photos/p1-800.webp 600w, /blog/photos/p1-1600.webp 1000w');
 });
 
 test('couvertureConnue : la photo de couverture si la liste la connaît', () => {

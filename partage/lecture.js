@@ -4,7 +4,7 @@ import { texteDesMorceaux } from './morceaux.js';
 const MOTS_PAR_MINUTE = 200;
 
 export function compterMots(texte) {
-  return (String(texte ?? '').match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) ?? []).length;
+  return (String(texte ?? '').match(/[\p{L}\p{M}\p{N}]+(?:['’-][\p{L}\p{M}\p{N}]+)*/gu) ?? []).length;
 }
 
 function motsDuBloc(bloc) {

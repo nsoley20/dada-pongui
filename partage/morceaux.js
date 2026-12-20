@@ -20,7 +20,7 @@ export function lienSur(adresse) {
 }
 
 export function morceauxEnHtml(morceaux) {
-  return (morceaux ?? []).map((m) => {
+  return (morceaux ?? []).filter(Boolean).map((m) => {
     let html = echapper(m.texte).replace(/\r\n|\n/g, '<br>');
     if (m.gras) html = `<strong>${html}</strong>`;
     const href = m.lien ? lienSur(m.lien) : null;
@@ -30,5 +30,5 @@ export function morceauxEnHtml(morceaux) {
 }
 
 export function texteDesMorceaux(morceaux) {
-  return (morceaux ?? []).map((m) => m.texte ?? '').join('');
+  return (morceaux ?? []).filter(Boolean).map((m) => m.texte ?? '').join('');
 }

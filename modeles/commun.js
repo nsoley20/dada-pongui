@@ -51,9 +51,10 @@ export function cheminsPhoto(photo) {
 
 export function imagePhoto(photo, { sizes, alt = '', chargement = 'lazy', priorite = null, classe = null } = {}) {
   const { petite, grande } = cheminsPhoto(photo);
+  const largeurPetite = Math.round(photo.largeur * Math.min(1, 800 / Math.max(photo.largeur, photo.hauteur)));
   const attributs = [
     `src="${echapper(petite)}"`,
-    `srcset="${echapper(`${petite} 800w, ${grande} 1600w`)}"`,
+    `srcset="${echapper(`${petite} ${largeurPetite}w, ${grande} ${photo.largeur}w`)}"`,
     sizes ? `sizes="${echapper(sizes)}"` : null,
     `width="${echapper(photo.largeur)}"`,
     `height="${echapper(photo.hauteur)}"`,

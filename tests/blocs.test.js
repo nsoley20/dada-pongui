@@ -15,7 +15,7 @@ const SANS_VIGNETTE = { photos: CTX.photos, vignettes: new Map() };
 const MAL = `<b>"x" & 'y'</b>`;
 const MAL_HTML = '&lt;b&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/b&gt;';
 const MONOGRAMME = '<img src="/assets/charte/dp-monogramme-blanc.svg" alt="" width="29" height="30">';
-const IMAGE_PB = 'src="/blog/photos/pb-800.webp" srcset="/blog/photos/pb-800.webp 800w, /blog/photos/pb-1600.webp 1600w" sizes="(min-width: 820px) 736px, 90vw" width="1200" height="1600"';
+const IMAGE_PB = 'src="/blog/photos/pb-800.webp" srcset="/blog/photos/pb-800.webp 600w, /blog/photos/pb-1600.webp 1200w" sizes="(min-width: 820px) 736px, 90vw" width="1200" height="1600"';
 
 test('paragraphe : gras et lien', () => {
   const bloc = { type: 'paragraphe', morceaux: [

@@ -1,11 +1,20 @@
-# Envoi vers Vercel : seule la page et les fichiers qu'elle affiche partent.
-# Tout le reste (charte PDF, originaux, maquettes, archives) reste sur l'ordinateur.
+# Envoi vers Vercel : la page, les fichiers qu'elle affiche et le code du blog partent.
+# Tout le reste (charte PDF, originaux, maquettes, archives, tests) reste sur l'ordinateur.
 # Les dossiers s'écrivent sans barre finale : Vercel les teste ainsi.
 /*
 !/index.html
 !/vercel.json
+!/package.json
+!/package-lock.json
+!/robots.txt
+!/admin
+!/api
+!/partage
+!/modeles
+!/scripts
 !/assets
 /assets/*
+!/assets/blog
 !/assets/charte
 !/assets/img
 !/assets/polices
@@ -19,6 +28,7 @@
 !/assets/charte/dada-debout-trois-quarts-1728.webp
 !/assets/charte/dada-face.jpg
 !/assets/charte/dp-favicon.svg
+!/assets/charte/dp-logo-blanc.svg
 !/assets/charte/dp-monogramme-blanc.svg
 /assets/img/*
 !/assets/img/cover-chantre.webp

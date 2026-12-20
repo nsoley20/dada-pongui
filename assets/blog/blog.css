@@ -1,0 +1,413 @@
+/* Les styles des pages du blog (/blog/, /blog/page/<n>/ et /blog/<adresse>/), tirés de la
+   maquette V2 validée (maquettes/blog/blog-v2.css) : le vocabulaire de l'accueil. Son détouré
+   dans la lumière bleu roi, la portée derrière le titre, les cartes aux grands arrondis, la
+   parole en Bastia droite comme la « Citation du jour » de sa charte. Jetons repris de
+   index.html, comme le menu. Pas d'italique, pas d'icônes ; ses photos telles quelles
+   (recadrées ou fondues dans le bleu, jamais retouchées, rien posé dessus).
+   Les pages chargent elles-mêmes /assets/polices/polices.css avant cette feuille. */
+
+:root {
+  --bleu: #15255D;
+  --bleu-fonce: #0D1842;
+  --bleu-pale: #DDDFE7;
+  --papier-clair: #F3F4F8;
+  --or: #C9A127;
+  --or-clair: #DEBE57;
+  --roi: 18 44 148;   /* la lumière de la couverture */
+  --noir: #000;
+  --marge: clamp(20px, 5.6vw, 80px);
+  --serif: "Bastia", "Literata", Georgia, "Times New Roman", serif;
+  --sans: "Aeonik", "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --barre: 60px;
+  --coin: clamp(18px, 2.4vw, 34px);
+  --colonne: 40rem;
+  --sortie: cubic-bezier(.16, 1, .3, 1);   /* arrivée vive, fin très douce (l'ouverture du menu) */
+  --anneau: #fff;                          /* l'anneau du focus : blanc sur le bleu et sur le noir */
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+/* Une ancre (#merci, #commentaires) s'arrête sous la barre collée, pas dessous */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--barre) + 12px); }
+body { margin: 0; background: var(--bleu); color: #fff; font: 500 18px/1.55 var(--sans); font-kerning: normal; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+a:hover { text-decoration-thickness: 2px; }
+/* L'anneau prend la couleur du fond qui l'entoure, pas celle du texte : autour d'un bouton d'or,
+   un anneau bleu se perdrait dans le bleu */
+:focus-visible { outline: 2px solid var(--anneau); outline-offset: 4px; }
+h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; }
+h1, h2 { font-family: var(--serif); }
+p { text-wrap: pretty; }
+.capitales { font-family: var(--sans); font-size: 12.5px; font-weight: 400; letter-spacing: .15em; text-transform: uppercase; }
+.visually-hidden:where(:not(:focus-within, :active)) { position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important; }
+.bleu { --encre: #fff; --encre-2: rgba(255, 255, 255, .78); --filet: rgba(255, 255, 255, .24); --btn: var(--or); --btn-texte: var(--bleu); --btn-survol: var(--or-clair); background: var(--bleu); color: var(--encre); }
+.papier { --encre: var(--bleu); --encre-2: #3B4A80; --filet: rgb(21 37 93 / .18); --btn: var(--bleu); --btn-texte: #fff; --btn-survol: var(--bleu-fonce); --anneau: var(--bleu); background: var(--bleu-pale); color: var(--encre); color-scheme: light; }
+.btn { display: inline-block; padding: .7em 1.4em .74em; border: 0; border-radius: 999px; background: var(--btn, var(--or)); color: var(--btn-texte, var(--bleu)); font: 600 17px/1.2 var(--sans); text-decoration: none; cursor: pointer; }
+.btn:hover { background: var(--btn-survol, var(--or-clair)); }
+.lien { padding: 12px 0; border: 0; background: none; color: inherit; font: 500 17px var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; cursor: pointer; }
+
+/* Le lien d'évitement : caché, il paraît au clavier en haut à gauche, par-dessus la barre */
+.evitement { position: fixed; top: 12px; left: var(--marge); z-index: 30; padding: .5em 1.05em .54em; border-radius: 999px; background: var(--or); color: var(--bleu); font: 600 16px/1.2 var(--sans); text-decoration: none; }
+.evitement:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; white-space: nowrap; }
+
+/* ===== La barre ===== */
+.barre { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: clamp(18px, 2.2vw, 30px); height: var(--barre); padding: 0 var(--marge); background: var(--bleu); color: #fff; border-bottom: 1px solid rgba(255, 255, 255, .16); }
+.barre-nom { display: flex; align-items: center; min-height: 48px; margin-right: auto; }
+.barre-nom img { width: auto; height: 36px; }
+.nav { display: flex; gap: 8px clamp(18px, 2.2vw, 30px); }
+.nav a { position: relative; color: rgba(255, 255, 255, .78); text-decoration: none; }
+.nav a[aria-current="page"] { color: #fff; }
+.nav a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: .17em; bottom: -6px; height: 1px; background: currentColor; }
+.barre .btn { padding: .5em 1.05em .54em; font-size: 16px; }
+.menu-btn { display: none; min-height: 48px; padding: 0 4px; border: 0; background: none; color: #fff; font: 400 12.5px var(--sans); letter-spacing: .17em; text-transform: uppercase; cursor: pointer; }
+@media (max-width: 1180px) { .barre .nav, .barre .btn { display: none; } .menu-btn { display: block; } }
+.progression { position: absolute; left: var(--marge); right: var(--marge); bottom: 7px; height: 1px; pointer-events: none; }
+.progression[hidden] { display: none; }
+.progression::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--lu, 0%); background: rgba(255, 255, 255, .85); }
+.progression svg { position: absolute; top: -5px; left: var(--lu, 0%); width: 16px; height: 11px; margin-left: -8px; fill: #fff; overflow: visible; }
+.progression svg .fond { fill: var(--bleu); }
+
+/* ===== Le menu (popover natif), repris de l'accueil =====
+   Sous 1180 px, « Menu » remplace la navigation de la barre : un panneau en haut de l'écran
+   jusqu'à 861 px ; sur téléphone, une page entière, la liste au milieu, l'invitation en bas,
+   sous le pouce. */
+#menu {
+  inset: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 10px var(--marge) 34px;
+  border: 0;
+  background: var(--bleu);
+  color: #fff;
+}
+#menu::backdrop { background: rgba(5, 20, 45, .55); }
+#menu .fermer { display: block; margin-left: auto; }
+#menu ul { margin: 8px 0 26px; padding: 0; list-style: none; }
+#menu li a { display: block; padding: 9px 0; font-size: 30px; font-weight: 500; line-height: 1.15; letter-spacing: -.01em; text-decoration: none; }
+@supports not selector(:popover-open) { [popover]:not(.\:popover-open) { display: none; } }
+@media (max-width: 860px) {
+  #menu:popover-open {
+    display: flex;
+    flex-direction: column;
+    inset: 0;
+    height: 100dvh;
+    max-height: none;
+    padding: 10px var(--marge) max(34px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background:
+      radial-gradient(120% 70% at 50% 108%, rgb(18 44 148 / .9), rgb(18 44 148 / 0) 70%),
+      var(--bleu);
+  }
+  /* Son monogramme, en face de « Fermer », comme en tête de la barre */
+  #menu::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    left: var(--marge);
+    width: 35px;
+    height: 36px;
+    background: url("../charte/dp-monogramme-blanc.svg") no-repeat 0 50% / contain;
+  }
+  #menu ul { margin-block: auto; padding-block: 28px; }
+  #menu li + li { border-top: 1px solid rgb(255 255 255 / .16); }
+  #menu li a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 15px 0 16px;
+    font-family: var(--serif);
+    font-size: clamp(29px, 8.4vw, 40px);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -.015em;
+  }
+  /* La page où l'on se trouve : une tête de note d'or */
+  #menu li a[aria-current]::after {
+    content: "";
+    flex: none;
+    width: 12px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--or);
+    rotate: -22deg;
+  }
+  #menu > .btn { align-self: stretch; padding-block: .85em .89em; font-size: 18px; text-align: center; }
+}
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+  #menu:popover-open { transition: opacity .3s ease-out, translate .5s var(--sortie); }
+  @starting-style { #menu:popover-open { opacity: 0; translate: 0 -14px; } }
+}
+
+/* ===== La couverture du blog : le titre sur sa portée, elle debout dans la lumière ===== */
+/* Le titre et elle ne se touchent jamais : le titre finit vers la moitié de l'écran, son corps
+   commence après (tailles liées à la largeur, d'un petit téléphone à l'ordinateur). La phrase
+   d'accueil est en haut à gauche, loin de son visage. */
+.blog-tete {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: max(87vw, 340px);
+  padding: clamp(30px, 6vw, 72px) var(--marge) clamp(40px, 6vw, 84px);
+}
+@media (min-width: 700px) { .blog-tete { min-height: clamp(520px, 50vw, 700px); } }
+.blog-tete::before {   /* la lumière, derrière elle */
+  content: "";
+  position: absolute;
+  z-index: -3;
+  right: -28%;
+  bottom: -22%;
+  width: min(118vw, 1100px);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgb(var(--roi) / .95), rgb(var(--roi) / .42) 56%, rgb(var(--roi) / 0));
+}
+.blog-tete .detoure {
+  position: absolute;
+  z-index: -1;
+  right: -5vw;
+  bottom: 0;
+  width: min(54vw, 500px);
+  height: auto;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 97%);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent 97%);
+}
+.titre-portee {
+  grid-row: 3;
+  position: relative;
+  justify-self: start;
+  font-size: min(12.6vw, 196px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.02em;
+  font-variation-settings: "opsz" 72;
+  text-box: trim-both cap alphabetic;
+}
+/* Les cinq lignes, de la hauteur de ses capitales, filent jusqu'au bord, derrière elle */
+.titre-portee::before {
+  --l: rgb(255 255 255 / .42);
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0 auto 0 0;
+  width: 100vw;
+  background:
+    linear-gradient(var(--l), var(--l)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--l), var(--l)) 0 25% / 100% 1px no-repeat,
+    linear-gradient(var(--l), var(--l)) 0 50% / 100% 1px no-repeat,
+    linear-gradient(var(--l), var(--l)) 0 75% / 100% 1px no-repeat,
+    linear-gradient(var(--l), var(--l)) 0 100% / 100% 1px no-repeat;
+}
+.blog-tete .chapeau { grid-row: 1; max-width: 12em; margin: 0; font-size: clamp(18px, 1.6vw, 24px); line-height: 1.35; color: var(--encre-2); }
+
+/* La une : le dernier article sur une carte, le blanc de la charte posé sur le bleu */
+.une { padding: 0 var(--marge) clamp(56px, 8vw, 110px); }
+.carte {
+  display: grid;
+  gap: 18px;
+  padding: 12px 12px 26px;
+  border-radius: var(--coin);
+  background: var(--bleu-pale);
+  color: var(--bleu);
+  text-decoration: none;
+  box-shadow: 0 34px 60px -34px rgb(2 10 26 / .75);
+}
+.carte img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 22%; border-radius: calc(var(--coin) - 6px); }
+.carte .texte { display: grid; gap: 12px; padding: 6px 10px 0; }
+.carte .date { margin: 0; color: #3B4A80; }
+.carte h2 { font-size: clamp(30px, 3.4vw, 54px); line-height: 1.05; letter-spacing: -.015em; }
+.carte p.chapeau { margin: 0; font-size: clamp(17px, 1.3vw, 20px); color: #3B4A80; }
+.carte .btn { --btn: var(--bleu); --btn-texte: #fff; --btn-survol: var(--bleu-fonce); justify-self: start; margin-top: 8px; }
+@media (min-width: 900px) {
+  .carte { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; column-gap: clamp(28px, 3.4vw, 60px); padding: 16px clamp(28px, 3.4vw, 60px) 16px 16px; }
+  .carte img { aspect-ratio: 5 / 4; }
+  .carte .texte { gap: 16px; padding: 0; }
+}
+/* Une une sans photo : le texte seul sur la carte, à la largeur d'une colonne de lecture */
+.carte:not(:has(img)) { grid-template-columns: minmax(0, 46rem); padding: clamp(22px, 3.4vw, 60px); }
+
+/* Les précédents : des lignes sur le bleu */
+.intitule { margin: 0 0 6px; color: var(--encre-2); }
+.precedents { padding: 0 var(--marge); }
+.articles { margin: 0; padding: 0; list-style: none; }
+.articles li { border-top: 1px solid var(--filet); }
+.articles a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; padding: 24px 0 28px; text-decoration: none; }
+.articles .date { grid-column: 1; margin: 0 0 9px; color: var(--encre-2); }
+.articles h2 { grid-column: 1; font-size: clamp(24px, 2.1vw, 32px); line-height: 1.12; letter-spacing: -.01em; }
+.articles p.chapeau { display: none; }
+.articles img { grid-column: 2; grid-row: 1 / span 2; align-self: start; width: 96px; height: 96px; object-fit: cover; object-position: 50% 25%; border-radius: 16px; }
+.articles a:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .14em; }
+@media (min-width: 900px) {
+  .articles a { grid-template-columns: 12rem minmax(0, 1fr) 15rem; column-gap: clamp(28px, 3vw, 56px); padding: 32px 0 36px; }
+  .articles .date { grid-row: 1; padding-top: .6em; }
+  .articles h2 { grid-column: 2; }
+  .articles p.chapeau { display: block; grid-column: 2; margin: 12px 0 0; color: var(--encre-2); max-width: 34em; }
+  .articles img { grid-column: 3; grid-row: 1 / span 2; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 18px; }
+}
+.pages { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 30px; margin: 0 var(--marge); padding: 22px 0 clamp(80px, 10vw, 140px); border-top: 1px solid var(--filet); }
+.pages .capitales { color: var(--encre-2); }
+.pages .liens { display: flex; flex-wrap: wrap; gap: 0 26px; }
+/* Une seule page : sans la navigation des pages, le bas de la liste reste aéré */
+.une:last-child, .precedents:last-child { padding-bottom: clamp(80px, 10vw, 140px); }
+/* Aucun article encore : une phrase, à la place de la une et de la liste */
+.vide { padding: clamp(40px, 6vw, 80px) var(--marge) clamp(80px, 10vw, 140px); }
+.vide p { max-width: 18em; margin: 0; font-family: var(--serif); font-size: clamp(26px, 3vw, 40px); font-weight: 600; line-height: 1.15; }
+
+/* Le bandeau de l'aperçu (back office) : en haut de la page, sur toute la largeur */
+.bandeau-apercu { margin: 0; padding: 10px var(--marge); background: var(--bleu-pale); color: var(--bleu); text-align: center; }
+
+/* ===== Un article ===== */
+.article-tete { position: relative; isolation: isolate; overflow: hidden; padding: clamp(48px, 10vw, 120px) var(--marge) 0; }
+.article-tete::before {   /* la même lumière, au-dessus du titre */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -40vw;
+  width: max(150vw, 1500px);
+  aspect-ratio: 1.6;
+  translate: -50% 0;
+  background: radial-gradient(closest-side, rgb(var(--roi) / .85), rgb(var(--roi) / .3) 60%, rgb(var(--roi) / 0));
+}
+.article-tete > * { max-width: 56rem; margin-inline: auto; }
+.article-tete .meta { margin-block: 0 24px; color: var(--encre-2); }
+.article-tete .meta a { color: #fff; text-decoration: none; }
+.article-titre { font-size: clamp(42px, 6vw, 92px); font-weight: 700; line-height: 1.02; letter-spacing: -.022em; font-variation-settings: "opsz" 72; }
+.article-tete .chapeau { max-width: min(56rem, 100%); margin-block: 24px 0; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.42; color: var(--encre-2); }
+.article-tete .chapeau > span { display: block; max-width: 30em; }
+@media (min-width: 900px) {   /* sur grand écran, la tête se centre au-dessus de la photo */
+  .article-tete { text-align: center; }
+  .article-tete .chapeau > span { margin-inline: auto; }
+}
+.couv { margin: clamp(36px, 5vw, 68px) 0 0; padding: 0 var(--marge); background: linear-gradient(transparent 50%, var(--bleu-pale) 50%); }
+.couv img { width: auto; max-width: min(100%, 68rem); max-height: min(76svh, 920px); margin-inline: auto; border-radius: var(--coin); box-shadow: 0 40px 70px -40px rgb(2 10 26 / .8); }
+
+.article-corps { padding: clamp(44px, 6vw, 84px) var(--marge) clamp(64px, 8vw, 120px); border-radius: 0 0 var(--coin) var(--coin); font-size: clamp(18px, 16px + .3vw, 20px); line-height: 1.68; }
+/* Un article sans couverture : la feuille se détache du bleu, arrondie en haut aussi */
+.article-tete + .article-corps { margin-top: clamp(36px, 5vw, 68px); border-radius: var(--coin); }
+.article-corps > * { max-width: var(--colonne); margin-inline: auto; }
+.article-corps > p { margin-block: 0 1.15em; }
+/* La lettrine : la première lettre en Bastia, sur trois lignes, comme dans ses livres */
+.article-corps > p:first-child::first-letter { float: left; margin: .06em .1em 0 0; font-family: var(--serif); font-weight: 700; font-size: 4.25em; line-height: .78; }
+@supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
+  .article-corps > p:first-child::first-letter { float: none; margin: 0 .12em 0 0; font-size: 1em; line-height: 1; -webkit-initial-letter: 3; initial-letter: 3; }
+}
+.article-corps h2 { margin-block: 2em .55em; font-size: clamp(28px, 2.6vw, 38px); line-height: 1.12; letter-spacing: -.012em; }
+.article-corps strong { font-weight: 700; }
+/* La parole : une carte bleue, comme la « Citation du jour » de sa charte, signée du monogramme */
+.parole {
+  --anneau: #fff;
+  position: relative;
+  max-width: 46rem;
+  margin-block: 2.2em 2.4em;
+  padding: clamp(34px, 6vw, 64px) clamp(26px, 5vw, 64px) clamp(28px, 4.4vw, 52px);
+  border-radius: var(--coin);
+  background: var(--bleu);
+  color: #fff;
+  overflow: hidden;
+  isolation: isolate;
+}
+.parole::before { content: ""; position: absolute; z-index: -1; inset: -40% -30% auto; height: 140%; background: radial-gradient(closest-side, rgb(var(--roi) / .9), rgb(var(--roi) / 0)); }
+.parole p.texte { margin: 0; padding-left: .42em; text-indent: -.42em; font-family: var(--serif); font-weight: 700; font-size: clamp(30px, 3.3vw, 46px); line-height: 1.1; letter-spacing: -.014em; }
+.parole .pied-carte { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: clamp(26px, 3vw, 40px); }
+.parole .pied-carte p { margin: 0; color: rgba(255, 255, 255, .78); }
+.parole .pied-carte img { width: auto; height: 30px; }
+.parole .pied-carte img:only-child { margin-left: auto; }   /* sans référence, le monogramme reste à droite */
+.photo { max-width: 46rem !important; margin-block: 2.1em; }
+.photo img { width: 100%; border-radius: var(--coin); }
+.photo figcaption { max-width: var(--colonne); margin: 12px auto 0; font-size: 15px; line-height: 1.45; color: var(--encre-2); }
+.video { max-width: 46rem !important; margin-block: 2.1em; border-radius: var(--coin); overflow: hidden; background: var(--bleu-fonce); color: #fff; }
+/* Une seule case en 16/9 pour l'aplat, la vignette puis le lecteur : rien ne la fait grandir,
+   pas même une vignette en 4/3 (min-height: 0 et une piste de 1fr) */
+.video .image { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; aspect-ratio: 16 / 9; min-height: 0; background: #22306a; color: rgba(255, 255, 255, .7); }
+.video .image > * { grid-area: 1 / 1; }
+.video .image img { width: 100%; height: 100%; object-fit: cover; }
+.video .image iframe { width: 100%; height: 100%; border: 0; display: block; }
+.video .bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 16px 18px 16px 22px; }
+.video .bas p { margin: 0; line-height: 1.3; }
+.video .bas .capitales { display: block; margin-bottom: 4px; color: rgba(255, 255, 255, .7); }
+.video .btn { padding: .55em 1.15em .6em; font-size: 16px; }
+.video, .audio { --btn: var(--bleu-pale); --btn-texte: var(--bleu); --btn-survol: #fff; --anneau: #fff; }   /* sinon, bleu sur bleu : le bouton et son anneau disparaissent */
+.audio { display: flex; align-items: center; gap: 16px; margin-block: 2.1em; padding: 12px 22px 12px 12px; border-radius: 999px; background: var(--bleu); color: #fff; }
+.audio .btn { flex: none; padding: .6em 1.2em .64em; font-size: 16px; }
+.audio p { margin: 0; line-height: 1.28; }
+.audio .capitales { display: block; margin-bottom: 4px; color: rgba(255, 255, 255, .7); }
+/* L'enregistrement qu'on écoute : le lecteur prend la place du bloc, aux mêmes marges */
+.audio-lecteur { margin-block: 2.1em; border-radius: var(--coin); overflow: hidden; background: var(--bleu); }
+.audio-lecteur iframe { display: block; width: 100%; border: 0; }
+.audio-lecteur.soundcloud iframe { height: 166px; }
+.audio-lecteur.youtube iframe, .audio-lecteur.facebook iframe { aspect-ratio: 16 / 9; }
+/* Un lecteur qui a le focus : l'anneau entoure le bloc, car ses coins arrondis couperaient
+   celui du cadre */
+@supports selector(:has(*)) {
+  .video:has(iframe:focus-visible), .audio-lecteur:has(iframe:focus-visible) { outline: 2px solid var(--bleu); outline-offset: 4px; }
+  .video iframe:focus-visible, .audio-lecteur iframe:focus-visible { outline: 0; }
+}
+
+/* La fin : la portée s'arrête sur la double barre, et elle signe */
+.envoi { padding: clamp(64px, 9vw, 120px) var(--marge) 0; text-align: center; }
+.fin-chant { position: relative; width: 188px; height: 33px; margin: 0 auto; background: repeating-linear-gradient(to bottom, rgb(255 255 255 / .45) 0 1px, transparent 1px 8px); }
+.fin-chant::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 12px; border-left: 2px solid #fff; border-right: 6px solid #fff; }
+.signature { margin: 30px 0 0; font-family: var(--serif); font-size: clamp(30px, 3.2vw, 46px); font-weight: 700; line-height: 1; letter-spacing: -.015em; }
+.signature .or { color: var(--or); }
+.partager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 24px; margin-top: 34px; }
+.partager .lien { font-weight: 600; }
+
+/* Les commentaires */
+.commentaires { padding: clamp(72px, 9vw, 120px) var(--marge); }
+.commentaires > * { max-width: var(--colonne); margin-inline: auto; }
+.commentaires h2 { margin-bottom: 26px; font-size: clamp(32px, 3.4vw, 48px); line-height: 1.05; letter-spacing: -.015em; }
+.liste-com { margin-block: 0 clamp(48px, 6vw, 68px); padding: 0; list-style: none; }
+.liste-com li { padding: 22px 0 24px; border-top: 1px solid var(--filet); }
+.liste-com p { margin: 0; }
+.liste-com .signe { margin-top: 12px; color: var(--encre-2); }
+.ecrire { margin-block: 0 14px; color: var(--encre-2); }
+/* La réponse à un envoi : cachée, elle paraît à son ancre (#merci ou #refus, après un envoi sans
+   JavaScript) ou quand un script lui donne la classe « visible » */
+.merci, .refus { display: none; margin-block: 0 22px; padding: 12px 0 13px 18px; border-left: 2px solid var(--or); font-weight: 600; line-height: 1.4; }
+.refus { border-left-color: rgba(255, 255, 255, .5); }
+.merci:target, .merci.visible, .refus:target, .refus.visible { display: block; }
+/* Le champ piège, pour les robots : hors de l'écran */
+.piege { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.feuille { --corps: 20px; --pas: 43px; --regle: 30px; --trait: rgb(21 37 93 / .17); padding: calc(var(--pas) * .6) clamp(20px, 4vw, 36px) calc(var(--pas) * .9); border-radius: var(--coin); box-shadow: 0 34px 60px -34px rgb(2 10 26 / .75); }
+.lignes { font-size: var(--corps); line-height: var(--pas); background: linear-gradient(transparent var(--regle), var(--trait) var(--regle) calc(var(--regle) + 1px), transparent calc(var(--regle) + 1px)) 0 0 / 100% var(--pas) repeat-y; }
+.lignes p { margin: 0; }
+.lignes textarea { display: block; field-sizing: content; width: 100%; min-block-size: calc(var(--pas) * 3); margin: 0; padding: 0 .14em; border: 0; background: transparent; color: var(--bleu); font: 700 1em / var(--pas) var(--sans); resize: none; }
+.lignes ::placeholder { color: var(--encre-2); font-weight: 400; opacity: 1; }
+.blanc { position: relative; display: inline-block; }
+.blanc input { field-sizing: content; min-inline-size: 12ch; height: var(--pas); margin: 0; padding: 0 .04em 0 .1em; border: 0; background: transparent; color: var(--bleu); font: 700 1em / var(--pas) var(--sans); }
+.blanc::after { content: ""; position: absolute; top: var(--regle); left: 0; right: 0; height: 1px; background: var(--bleu); opacity: .5; }
+.legende { position: absolute; top: calc(var(--regle) + 5px); left: 0; font: 500 11px / 1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; color: var(--encre-2); }
+.envoyer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 28px; }
+.envoyer p { margin: 0; color: var(--encre-2); font-size: 16px; }
+
+/* L'article d'avant : une petite carte pour continuer à lire */
+.suite { padding: 0 var(--marge) clamp(80px, 10vw, 140px); }
+.suite > * { max-width: var(--colonne); margin-inline: auto; }
+.suite .intitule { margin-bottom: 14px; }
+.suite .petite { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px 18px; padding: 10px 18px 10px 10px; border-radius: calc(var(--coin) - 2px); background: var(--bleu-pale); color: var(--bleu); text-decoration: none; }
+.suite .petite:not(:has(img)) { grid-template-columns: minmax(0, 1fr); padding-left: 18px; }   /* sans photo, le texte seul */
+.suite .petite img { width: 84px; height: 84px; object-fit: cover; object-position: 50% 25%; border-radius: 14px; }
+.suite .petite .d { display: block; margin: 0 0 4px; color: #3B4A80; }
+.suite .petite strong { display: block; font-family: var(--serif); font-size: 21px; font-weight: 600; line-height: 1.15; }
+.suite .tous { display: inline-block; margin-top: 18px; }
+
+/* ===== Le pied de page ===== */
+.pied { padding: min(clamp(80px, 9vw, 130px), 11svh) var(--marge) 30px; background: var(--noir); color: #fff; }
+.pied-logo { display: block; width: fit-content; margin: 0 0 min(clamp(52px, 6vw, 88px), 7svh); }
+.pied-logo img { width: auto; height: min(clamp(92px, 9vw, 124px), 13svh); }
+.pied-devise { margin: 0 0 min(clamp(60px, 7vw, 104px), 8svh); font-family: var(--serif); font-size: clamp(40px, 5.6vw, 92px); font-weight: 700; line-height: 1; letter-spacing: -.015em; text-indent: -.42em; padding-left: .42em; }
+.pied-devise .lui { color: var(--or); }
+.pied-bas { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 40px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .22); color: rgba(255, 255, 255, .78); font-size: 16px; }
+.pied-bas p { margin: 0; }
+.pied-bas nav { display: flex; flex-wrap: wrap; gap: 0 26px; }
+.pied-bas nav a { padding: 6px 0; text-decoration: none; }
+@media (max-width: 760px) { .pied-bas { flex-direction: column; } .pied-bas nav a { padding: 12px 0; } }
+
+/* ===== Moins de mouvement : rien ne bouge, et la ronde de lecture se cache ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .progression { display: none; }
+}

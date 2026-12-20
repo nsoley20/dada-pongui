@@ -67,7 +67,7 @@ test('dist/index.html conserve un accès au blog vide et affiche la section d’
   const copie = readFileSync(join(sortie, 'index.html'), 'utf8');
   assert.ok(copie === attendu, 'dist/index.html diffère de accueilAvecBlog(index.html, sectionAccueil())');
   assert.ok(!copie.includes('blog:'));
-  assert.equal((copie.match(/href="#blog"/g) ?? []).length, 4);
+  assert.equal((copie.match(/href="\/blog\/">Blog</g) ?? []).length, 4);
   assert.ok(copie.includes('Les premiers articles arrivent bientôt.'));
 });
 
@@ -128,7 +128,7 @@ const siteEssai = () => {
     mkdirSync(dirname(join(racine, chemin)), { recursive: true });
     writeFileSync(join(racine, chemin), contenu);
   };
-  ecrire('index.html', '<nav>\r\n  <a href="#livres">Livres</a>\r\n  <!-- blog:debut --><a href="#blog">Blog</a><!-- blog:fin -->\r\n</nav>\r\n');
+  ecrire('index.html', '<nav>\r\n  <a href="#livres">Livres</a>\r\n  <!-- blog:debut --><a href="/blog/">Blog</a><!-- blog:fin -->\r\n</nav>\r\n');
   ecrire('robots.txt');
   ecrire('assets/polices/polices.css');
   ecrire('assets/charte/dp-logo-blanc.svg');
@@ -167,7 +167,7 @@ test('sans git, construire() recopie le site d’essai et passe son accueil par 
   }));
   assert.deepEqual(r, { fichiers: SITE_ESSAI.length });
   assert.deepEqual(fichiersDe(join(racine, 'dist')), [...SITE_ESSAI, 'blog/index.html'].sort());
-  assert.equal(readFileSync(join(racine, 'dist', 'index.html'), 'utf8'), '<nav>\r\n  <a href="#livres">Livres</a>\r\n  <a href="#blog">Blog</a>\r\n</nav>\r\n');
+  assert.equal(readFileSync(join(racine, 'dist', 'index.html'), 'utf8'), '<nav>\r\n  <a href="#livres">Livres</a>\r\n  <a href="/blog/">Blog</a>\r\n</nav>\r\n');
   assert.equal(readFileSync(join(racine, 'dist', 'robots.txt'), 'utf8'), 'contenu de robots.txt');
   assert.deepEqual(lignes, ['Cache de fabrication : vide', 'Fabrication : 0 articles, 1 page, 0 photos (0 Ko téléchargés)']);
   assert.ok(existsSync(join(racine, 'node_modules', '.cache', 'dada-blog', 'temoin.json')));

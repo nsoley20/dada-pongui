@@ -22,7 +22,7 @@ const exemple = (fin) => {
     source: l(
       '<nav class="nav capitales">',
       '    <a href="#livres">Livres</a>',
-      '    <!-- blog:debut --><a href="#blog">Blog</a><!-- blog:fin -->',
+      '    <!-- blog:debut --><a href="/blog/">Blog</a><!-- blog:fin -->',
       '  </nav>',
       '  </section>',
       '',
@@ -52,7 +52,7 @@ const exemple = (fin) => {
     avecSection: l(
       '<nav class="nav capitales">',
       '    <a href="#livres">Livres</a>',
-      '    <a href="#blog">Blog</a>',
+      '    <a href="/blog/">Blog</a>',
       '  </nav>',
       '  </section>',
       '',
@@ -153,10 +153,10 @@ test('index.html : exactement 6 blocs à repères', () => {
 });
 
 test('index.html : les quatre liens « Blog » suivent chacun le lien « Livres »', () => {
-  const liens = LIGNES.flatMap((ligne, i) => (ligne.includes('href="#blog"') ? [i] : []));
+  const liens = LIGNES.flatMap((ligne, i) => (ligne.includes('href="/blog/"') ? [i] : []));
   assert.equal(liens.length, 4);
   for (const i of liens) {
-    assert.match(LIGNES[i], /^[ \t]*<!-- blog:debut -->(?:<li>)?<a href="#blog">Blog<\/a>(?:<\/li>)?<!-- blog:fin -->$/);
+    assert.match(LIGNES[i], /^[ \t]*<!-- blog:debut -->(?:<li>)?<a href="\/blog\/">Blog<\/a>(?:<\/li>)?<!-- blog:fin -->$/);
     assert.match(LIGNES[i - 1], /href="#livres">Livres<\/a>/);
   }
 });
@@ -191,14 +191,14 @@ test('index.html : chaque sélecteur des styles du blog commence par .blog-accue
 test('index.html sans article : plus aucune trace du blog', () => {
   const page = accueilAvecBlog(INDEX, '');
   assert.ok(!page.includes('blog:'), 'un repère est resté');
-  assert.ok(!page.includes('href="#blog"'), 'un lien « Blog » est resté');
+  assert.ok(!page.includes('href="/blog/"'), 'un lien « Blog » est resté');
   assert.ok(!page.includes('blog-accueil'), 'des styles du blog sont restés');
   assert.equal((page.match(/(?<!\r)\n/g) ?? []).length, 0);
 });
 
 test('index.html avec une section : quatre liens, la section une fois, entre les livres et l’invitation', () => {
   const page = accueilAvecBlog(INDEX, SECTION);
-  assert.equal((page.match(/href="#blog"/g) ?? []).length, 4);
+  assert.equal((page.match(/href="\/blog\/"/g) ?? []).length, 4);
   assert.equal(page.split(SECTION).length - 1, 1);
   assert.doesNotMatch(page, REPERE);
   const livres = page.indexOf('id="livres"');

@@ -101,7 +101,7 @@ test('sans article, l’accueil et la liste montrent le blog vide', async () => 
   const accueil = readFileSync(join(sortie, 'index.html'), 'utf8');
   const liste = readFileSync(join(sortie, 'blog', 'index.html'), 'utf8');
   assert.ok(!accueil.includes('blog:'));
-  assert.equal((accueil.match(/href="#blog"/g) ?? []).length, 4);
+  assert.equal((accueil.match(/href="\/blog\/">Blog</g) ?? []).length, 4);
   assert.ok(accueil.includes('id="blog-titre">Le blog</h2>'));
   assert.ok(accueil.includes('Les premiers articles arrivent bientôt.'));
   assert.ok(liste.includes('Les premiers articles arrivent bientôt.'));
@@ -123,7 +123,7 @@ test('sans DATABASE_URL, construire produit un blog vide et journalise explicite
   assert.equal(resultat.status, 0, resultat.stderr);
   assert.ok(resultat.stdout.includes('DATABASE_URL manque : blog généré sans articles, en attendant le raccordement à Neon.'));
   const accueil = readFileSync(join(dossier, 'dist', 'index.html'), 'utf8');
-  assert.ok(accueil.includes('href="#blog"') && accueil.includes('Les premiers articles arrivent bientôt.'));
+  assert.ok(accueil.includes('href="/blog/"') && accueil.includes('Les premiers articles arrivent bientôt.'));
 });
 
 test('une photo impossible à récupérer fait échouer la fabrication avec son identifiant', async () => {

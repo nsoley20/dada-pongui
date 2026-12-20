@@ -37,3 +37,5 @@
 /assets/img/*
 !/assets/img/cover-chantre.webp
 !/assets/img/cover-regard.webp
+
+.env*.local

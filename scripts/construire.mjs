@@ -252,6 +252,12 @@ export async function construire({
   if (process.env.VERCEL_ENV === 'production' && process.env.DATABASE_URL) {
     const { requete } = await import('../api/_lib/base.js');
     await requete('update site set construit_jusqu_a = $1::timestamptz where id = 1', [maintenant]);
+    // Un changement arrivé pendant la fabrication n’est pas dans ce site : on relance nous-mêmes.
+    const [{ modifie }] = await requete('select coalesce(contenu_modifie_le > $1::timestamptz, false) as modifie from site where id = 1', [maintenant]);
+    if (modifie) {
+      const { demanderFabrication } = await import('../api/_lib/fabrication.js');
+      journal(`Nouvelle fabrication demandée : ${(await demanderFabrication()).fabrication}`);
+    }
   }
 
   mkdirSync(cache, { recursive: true });

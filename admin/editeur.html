@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/polices/polices.css">
+<link rel="stylesheet" href="/assets/blog/blog.css">
+<link rel="stylesheet" href="/admin/admin.css">
+<title>Écrire un article · Mon blog</title>
+</head>
+<body>
+<noscript><p class="sans-js">Le back office a besoin de JavaScript : activez-le dans votre navigateur.</p></noscript>
+
+<header class="ab">
+  <a class="ab-lien retour capitales" href="/admin/">Retour</a>
+  <p class="etat capitales" role="status" id="etat">Enregistré</p>
+</header>
+<p class="hors-ligne" role="status"><strong>Pas de réseau.</strong> Votre texte est gardé sur ce téléphone et partira tout seul au retour du réseau.</p>
+
+<main class="ed">
+  <div class="ed-feuille papier">
+    <p class="ed-statut capitales"><span id="statut-article">Brouillon</span><span id="temps-lecture">1&nbsp;min de lecture</span></p>
+
+    <label class="ed-champ">
+      <textarea class="ed-titre" id="titre" rows="2" maxlength="200" placeholder="Le titre de l’article"></textarea>
+      <span class="ed-etiquette">Titre</span>
+    </label>
+    <label class="ed-champ">
+      <textarea class="ed-resume" id="resume" rows="2" maxlength="400" placeholder="Une ou deux phrases pour donner envie de lire"></textarea>
+      <span class="ed-etiquette">Résumé · sous le titre et dans les partages</span>
+    </label>
+
+    <figure class="ed-couv" id="couverture"></figure>
+
+    <ol class="blocs" id="blocs"></ol>
+
+    <div class="ed-fin" id="fin"></div>
+  </div>
+</main>
+
+<div class="actions">
+  <a class="btn trait" id="apercu" href="#" target="_blank" rel="noopener">Aperçu</a>
+  <button class="btn" type="button" id="publier-ouvre">Publier</button>
+</div>
+
+<p class="avis" id="avis" role="status" hidden></p>
+<input type="file" id="fichier" accept="image/*" hidden>
+
+<dialog class="tiroir papier" id="ajouter" aria-labelledby="aj-titre" closedby="any">
+  <div class="tiroir-tete">
+    <h2 id="aj-titre" tabindex="-1" autofocus>Ajouter un bloc</h2>
+    <button class="lien fermer" type="button" data-ferme>Fermer</button>
+  </div>
+  <ul class="choix">
+    <li><button type="button" data-type="paragraphe"><span class="nom">Paragraphe</span><span class="desc">Du texte, avec du gras ou un lien.</span></button></li>
+    <li><button type="button" data-type="intertitre"><span class="nom serif">Intertitre</span><span class="desc">Un petit titre pour découper un long article.</span></button></li>
+    <li><button type="button" data-type="parole"><span class="nom carte-bleue">Parole</span><span class="desc">Un verset ou une phrase, en grand sur une carte bleue.</span></button></li>
+    <li><button type="button" data-type="photo"><span class="nom">Photo</span><span class="desc">Depuis votre téléphone. Elle est allégée avant l’envoi.</span></button></li>
+    <li><button type="button" data-type="video"><span class="nom">Vidéo</span><span class="desc">Un lien YouTube ou Facebook.</span></button></li>
+    <li><button type="button" data-type="audio"><span class="nom">Audio</span><span class="desc">Un lien SoundCloud, YouTube ou Facebook.</span></button></li>
+  </ul>
+</dialog>
+
+<dialog class="tiroir bleu" id="publier" aria-labelledby="pub-titre" closedby="any">
+  <h2 id="pub-titre" tabindex="-1" autofocus>Publier cet article&nbsp;?</h2>
+  <p class="rappel" id="pub-rappel"></p>
+  <p class="explique" id="pub-explique">Il sera en ligne dans une minute environ, sur la page Blog et à l’accueil du site.</p>
+  <p class="erreur" id="pub-erreur" role="alert" hidden></p>
+  <div class="boutons">
+    <button class="btn large" type="button" id="pub-go">Publier maintenant</button>
+    <button class="lien" type="button" data-ferme>Pas encore</button>
+  </div>
+</dialog>
+
+<dialog class="tiroir papier" id="lien" aria-labelledby="lien-titre" closedby="any">
+  <div class="tiroir-tete">
+    <h2 id="lien-titre" tabindex="-1" autofocus>Adresse du lien</h2>
+    <button class="lien fermer" type="button" data-ferme>Fermer</button>
+  </div>
+  <form id="lien-form">
+    <label class="ed-champ">
+      <input id="lien-adresse" type="text" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="https://…">
+      <span class="ed-etiquette">Adresse · laissez vide pour retirer le lien</span>
+    </label>
+    <p class="erreur" id="lien-erreur" role="alert" hidden>Cette adresse n’est pas valide. Essayez avec https://…</p>
+    <div class="boutons"><button class="btn large" type="submit">Mettre le lien</button></div>
+  </form>
+</dialog>
+
+<dialog class="tiroir papier" id="conflit" aria-labelledby="conflit-titre">
+  <h2 id="conflit-titre" tabindex="-1" autofocus>Cet article a été modifié sur un autre appareil.</h2>
+  <p class="message">Gardez le texte de ce téléphone, ou prenez l’autre version. Celle que vous écartez reste en copie de secours sur ce téléphone.</p>
+  <div class="boutons">
+    <button class="btn large" type="button" id="conflit-garder">Garder ce téléphone</button>
+    <button class="lien" type="button" id="conflit-prendre">Prendre l’autre version</button>
+  </div>
+</dialog>
+
+<dialog class="tiroir papier" id="confirmer" aria-labelledby="conf-titre" closedby="any">
+  <h2 id="conf-titre" tabindex="-1" autofocus>Supprimer définitivement&nbsp;?</h2>
+  <p class="message" id="conf-texte"></p>
+  <div class="boutons">
+    <button class="btn large" type="button" id="conf-oui">Supprimer</button>
+    <button class="lien" type="button" id="conf-non">Non, la garder</button>
+  </div>
+</dialog>
+
+<script type="module" src="/admin/js/editeur.js"></script>
+</body>
+</html>

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { requete } from '../api/_lib/base.js';
+import { lireContenuPublie } from '../api/_lib/contenu.js';
 import { PHOTOS_ESSAI, SITE_ESSAI, articlesEssai, commentairesEssai } from '../tests/aide/exemples.js';
 import { construire, RACINE } from './construire.mjs';
 import { baseEssai } from '../tests/aide/base.js';
@@ -50,7 +51,7 @@ export async function essaiLocal() {
   const db = await baseEssai();
   try {
     await peupler();
-    return await construire({ site: SITE_ESSAI, telecharger: telechargerEssai });
+    return await construire({ site: SITE_ESSAI, lireContenu: lireContenuPublie, telecharger: telechargerEssai });
   } finally {
     await db.close();
   }

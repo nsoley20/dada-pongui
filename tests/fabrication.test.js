@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import { construire } from '../scripts/construire.mjs';
 import { brancher, requete } from '../api/_lib/base.js';
+import { lireContenuPublie } from '../api/_lib/contenu.js';
 import { migrer } from '../scripts/migrer.mjs';
 import { PHOTOS_ESSAI, articlesEssai, commentairesEssai, SITE_ESSAI } from './aide/exemples.js';
 
@@ -22,6 +25,7 @@ function options(dossier, extras = {}) {
     sortie: join(dossier, 'dist'),
     cache: join(dossier, 'cache'),
     site: SITE_ESSAI,
+    lireContenu: () => lireContenuPublie(),
     telecharger: async (url) => {
       if (url.startsWith('https://i.ytimg.com/')) throw new Error('Vignette factice absente');
       return Buffer.from(`image factice : ${url}`);
@@ -89,16 +93,37 @@ test('la fabrication produit la liste paginée, les douze articles, les médias 
   assert.ok(readFileSync(join(sortie, 'blog', 'titre-d-essai-1', 'index.html'), 'utf8').includes('Titre de la vidéo d’essai'));
 });
 
-test('sans article, l’accueil revient à sa version sans blog et la liste indique qu’elle est vide', async () => {
+test('sans article, l’accueil et la liste montrent le blog vide', async () => {
   const dossier = dossierEssai();
   const vide = { maintenant: new Date(), articles: [], commentaires: [], photos: [] };
   await construire(options(dossier, { lireContenu: async () => vide }));
   const sortie = join(dossier, 'dist');
   const accueil = readFileSync(join(sortie, 'index.html'), 'utf8');
   const liste = readFileSync(join(sortie, 'blog', 'index.html'), 'utf8');
-  assert.ok(!accueil.includes('blog:') && !accueil.includes('href="#blog"'));
+  assert.ok(!accueil.includes('blog:'));
+  assert.equal((accueil.match(/href="#blog"/g) ?? []).length, 4);
+  assert.ok(accueil.includes('id="blog-titre">Le blog</h2>'));
+  assert.ok(accueil.includes('Les premiers articles arrivent bientôt.'));
   assert.ok(liste.includes('Les premiers articles arrivent bientôt.'));
   assert.ok(!liste.includes('class="une bleu"'));
+});
+
+test('sans DATABASE_URL, construire produit un blog vide et journalise explicitement le mode provisoire', async () => {
+  const dossier = dossierEssai();
+  const module = pathToFileURL(join(process.cwd(), 'scripts', 'construire.mjs')).href;
+  const code = `import { construire } from ${JSON.stringify(module)}; await construire({ sortie: process.argv[1], cache: process.argv[2] });`;
+  const environnement = { ...process.env };
+  delete environnement.DATABASE_URL;
+  delete environnement.VERCEL_ENV;
+  const resultat = spawnSync(process.execPath, ['--input-type=module', '-e', code, join(dossier, 'dist'), join(dossier, 'cache')], {
+    cwd: process.cwd(),
+    env: environnement,
+    encoding: 'utf8',
+  });
+  assert.equal(resultat.status, 0, resultat.stderr);
+  assert.ok(resultat.stdout.includes('DATABASE_URL manque : blog généré sans articles, en attendant le raccordement à Neon.'));
+  const accueil = readFileSync(join(dossier, 'dist', 'index.html'), 'utf8');
+  assert.ok(accueil.includes('href="#blog"') && accueil.includes('Les premiers articles arrivent bientôt.'));
 });
 
 test('une photo impossible à récupérer fait échouer la fabrication avec son identifiant', async () => {
@@ -130,18 +155,21 @@ test('une vignette YouTube absente est ignorée et le bloc garde son aplat', asy
 
 test('construit_jusqu_a n’est actualisé qu’en production', async () => {
   const avant = process.env.VERCEL_ENV;
+  const avantUrl = process.env.DATABASE_URL;
   try {
     delete process.env.VERCEL_ENV;
     await construire(options(dossierEssai()));
     assert.equal((await requete('select construit_jusqu_a from site where id = 1'))[0].construit_jusqu_a, null);
 
     process.env.VERCEL_ENV = 'production';
+    process.env.DATABASE_URL = 'postgresql://essai';
     await construire(options(dossierEssai()));
     const construit = (await requete('select construit_jusqu_a from site where id = 1'))[0].construit_jusqu_a;
-    assert.ok(construit instanceof Date);
-    assert.ok(Date.now() - construit.getTime() < 60_000);
+    assert.ok(Date.now() - Date.parse(construit) < 60_000);
   } finally {
     if (avant === undefined) delete process.env.VERCEL_ENV;
     else process.env.VERCEL_ENV = avant;
+    if (avantUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = avantUrl;
   }
 });

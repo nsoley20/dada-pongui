@@ -105,10 +105,16 @@ test('une section qui contient un repère le garde : seuls les repères de la pa
   assert.ok(accueilAvecBlog(source, section).includes(`  ${section}\n`));
 });
 
+test('sans article, la section d’accueil affiche l’attente et conserve l’accès à la liste', () => {
+  const html = sectionAccueil({ articles: [], photos: new Map() });
+  assert.ok(html.includes('<h2 class="titre" id="blog-titre">Le blog</h2>'));
+  assert.ok(html.includes('Les premiers articles arrivent bientôt.'));
+  assert.ok(html.includes('<a class="lien" href="/blog/">Tous les articles</a>'));
+});
+
 test('la section d’accueil montre au plus trois articles, leurs dates, durées et photos connues', () => {
   const articles = articlesEssai(4).map(versLecture);
   const photos = new Map(PHOTOS_ESSAI.map((photo) => [photo.id, photo]));
-  assert.equal(sectionAccueil({ articles: [], photos }), '');
 
   const html = sectionAccueil({ articles, photos });
   assert.equal((html.match(/class="ba-une"/g) ?? []).length, 1);

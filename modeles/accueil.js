@@ -37,7 +37,17 @@ function articleAccueil(article, photos, vedette = false) {
 }
 
 export function sectionAccueil({ articles = [], photos } = {}) {
-  if (!articles.length) return '';
+  if (!articles.length) {
+    return [
+      '<section class="blog-accueil bleu" id="blog" aria-labelledby="blog-titre">',
+      '  <div class="ba-tete">',
+      '    <h2 class="titre" id="blog-titre">Le blog</h2>',
+      '    <p>Les premiers articles arrivent bientôt.</p>',
+      '  </div>',
+      '  <p class="ba-tous"><a class="lien" href="/blog/">Tous les articles</a></p>',
+      '</section>',
+    ].join('\n');
+  }
   return [
     '<section class="blog-accueil bleu" id="blog" aria-labelledby="blog-titre">',
     '  <div class="ba-tete">',

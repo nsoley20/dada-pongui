@@ -177,14 +177,22 @@ export async function construire({
   racine = RACINE,
   sortie = join(racine, 'dist'),
   cache = join(racine, 'node_modules', '.cache', 'dada-blog'),
-  lireContenu = lireContenuPublie,
+  lireContenu = null,
   telecharger = (url, cle, octetsRecus) => telechargerAvecCache(url, cle, octetsRecus, cache),
   site = { adresse: process.env.ADRESSE_SITE || 'https://dada-pongui.vercel.app', annee: new Date().getFullYear() },
   journal = console.log,
 } = {}) {
   sortie = verifierSortie(racine, sortie);
   // 1. Lire le contenu avant de remplacer la sortie : une erreur de base ne laisse pas un site vide.
-  const contenu = await lireContenu();
+  let contenu;
+  if (lireContenu) {
+    contenu = await lireContenu();
+  } else if (process.env.DATABASE_URL) {
+    contenu = await lireContenuPublie();
+  } else {
+    journal('DATABASE_URL manque : blog généré sans articles, en attendant le raccordement à Neon.');
+    contenu = { maintenant: new Date(), articles: [], commentaires: [], photos: [] };
+  }
   const { maintenant, articles, commentaires, photos } = contenu;
 
   // 2. Le site recopié ; l’accueil passe par ses repères.
@@ -241,7 +249,7 @@ export async function construire({
   ecrire(sortie, 'index.html', accueilAvecBlog(index, section));
 
   // 6. Les déploiements de production marquent le contenu qu’ils ont effectivement fabriqué.
-  if (process.env.VERCEL_ENV === 'production') {
+  if (process.env.VERCEL_ENV === 'production' && process.env.DATABASE_URL) {
     const { requete } = await import('../api/_lib/base.js');
     await requete('update site set construit_jusqu_a = $1::timestamptz where id = 1', [maintenant]);
   }

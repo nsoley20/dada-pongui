@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { A_COPIER, RACINE, construire, fichiersDuSite } from '../scripts/construire.mjs';
-import { accueilAvecBlog } from '../modeles/accueil.js';
+import { accueilAvecBlog, sectionAccueil } from '../modeles/accueil.js';
 
 // Les dossiers temporaires de ces tests, supprimés à la fin
 const temporaires = [];
@@ -62,11 +62,13 @@ test('fichiersDuSite() : des chemins relatifs avec « / », triés, uniques, exi
   }
 });
 
-test('dist/index.html est l’accueil passé par ses repères, sans article', () => {
-  const attendu = accueilAvecBlog(readFileSync(join(RACINE, 'index.html'), 'utf8'), '');
+test('dist/index.html conserve un accès au blog vide et affiche la section d’attente', () => {
+  const attendu = accueilAvecBlog(readFileSync(join(RACINE, 'index.html'), 'utf8'), sectionAccueil());
   const copie = readFileSync(join(sortie, 'index.html'), 'utf8');
-  assert.ok(copie === attendu, 'dist/index.html diffère de accueilAvecBlog(index.html, \'\')');
-  assert.ok(!copie.includes('blog:') && !copie.includes('href="#blog"'));
+  assert.ok(copie === attendu, 'dist/index.html diffère de accueilAvecBlog(index.html, sectionAccueil())');
+  assert.ok(!copie.includes('blog:'));
+  assert.equal((copie.match(/href="#blog"/g) ?? []).length, 4);
+  assert.ok(copie.includes('Les premiers articles arrivent bientôt.'));
 });
 
 test('robots.txt et les fichiers de la charte, des polices, des scripts et des images sont copiés à l’identique', () => {
@@ -165,7 +167,7 @@ test('sans git, construire() recopie le site d’essai et passe son accueil par 
   }));
   assert.deepEqual(r, { fichiers: SITE_ESSAI.length });
   assert.deepEqual(fichiersDe(join(racine, 'dist')), [...SITE_ESSAI, 'blog/index.html'].sort());
-  assert.equal(readFileSync(join(racine, 'dist', 'index.html'), 'utf8'), '<nav>\r\n  <a href="#livres">Livres</a>\r\n</nav>\r\n');
+  assert.equal(readFileSync(join(racine, 'dist', 'index.html'), 'utf8'), '<nav>\r\n  <a href="#livres">Livres</a>\r\n  <a href="#blog">Blog</a>\r\n</nav>\r\n');
   assert.equal(readFileSync(join(racine, 'dist', 'robots.txt'), 'utf8'), 'contenu de robots.txt');
   assert.deepEqual(lignes, ['Cache de fabrication : vide', 'Fabrication : 0 articles, 1 page, 0 photos (0 Ko téléchargés)']);
   assert.ok(existsSync(join(racine, 'node_modules', '.cache', 'dada-blog', 'temoin.json')));

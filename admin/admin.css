@@ -362,3 +362,38 @@ textarea.chercher { resize: vertical; }
 .lieux button.choisi { background: var(--bleu); color: #fff; }
 .avis-pub { position: fixed; z-index: 30; left: 50%; bottom: calc(190px + env(safe-area-inset-bottom)); translate: -50% 0; max-width: calc(100vw - 32px); margin: 0; padding: 10px 18px; border-radius: 999px; background: var(--bleu-pale); color: var(--bleu); font-size: 15px; box-shadow: 0 18px 40px -18px rgb(2 10 26 / .8); }
 .pub .bouton-fb { margin-top: 0; }
+
+/* ===== Sur ordinateur : de la place pour écrire, l'aperçu à côté ===== */
+ol.lettres { padding: 0; }
+.lettres > .vide { list-style: none; }
+@media (min-width: 1024px) {
+  /* Le tableau de bord : plus large, les groupes côte à côte */
+  .ab-page:has(#tableau) { max-width: 68rem; }
+  .ab-page:has(#tableau) .bonjour { font-size: 56px; }
+  .ab-page:has(#tableau) > .quoi, .ab-page:has(#tableau) > .raccourcis { max-width: 40rem; }
+  #tableau { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 48px; align-items: start; }
+  #tableau > .attente, #tableau > .retard, #tableau > :not(.groupe) { grid-column: 1 / -1; }
+  #tableau > .groupe:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
+
+  /* Le plateau : on écrit à gauche, les lecteurs voient à droite */
+  .plateau-page .plateau { max-width: 78rem; }
+  .pl-tete { padding: 0 28px; }
+  .pl-tete h1 { font-size: 18px; }
+  .pl-corps { display: grid; grid-template-columns: minmax(0, 1fr) 27rem; column-gap: 56px; align-content: start; padding: 28px 28px 170px; }
+  .pl-corps > * { grid-column: 1; }
+  .pl-corps > .apercu-pub { grid-column: 2; grid-row: 1 / span 30; align-self: start; position: sticky; top: 84px; margin-top: 0; }
+  .bac { max-width: 78rem; left: 0; right: 0; padding: 12px 28px 16px; border-radius: 22px 22px 0 0; }
+  .bac .poignee { display: none; }
+  .bac ul { grid-template-columns: repeat(6, 1fr); }
+  .feuille-pub, .feuille-pub.haute { top: 50%; bottom: auto; max-width: 34rem; height: auto; max-height: 80vh; border-radius: 26px; transform: translateY(-50%); }
+  .feuille-pub .poignee { display: none; }
+
+  /* L'éditeur : la feuille plus large, la barre d'actions accrochée à elle */
+  .ed-feuille { max-width: 52rem; }
+  .actions { max-width: 52rem; margin-inline: auto; border-radius: 22px 22px 0 0; }
+
+  /* Commentaires et statistiques : la place d'un écran */
+  .ab-page:has(#lettres) { max-width: 52rem; }
+  .ab-page:has(#stats) { max-width: 68rem; }
+}
+.lettres > .vide { padding: 0; margin: 0; }

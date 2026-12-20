@@ -32,7 +32,7 @@ export function graphique(parJour) {
   const y = (v) => haut + zone - (v / plafond) * zone;
   const barres = parJour.map((j, i) => {
     const h = Math.max(j.vues > 0 ? 2 : 1, (j.vues / plafond) * zone);
-    return `<rect class="barre${j.vues === 0 ? ' vide-jour' : ''}" x="${(gauche + i * pas + (pas - largeur) / 2).toFixed(1)}" y="${(haut + zone - h).toFixed(1)}" width="${largeur.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5"></rect>`;
+    return `<rect class="jour-barre${j.vues === 0 ? ' vide-jour' : ''}" x="${(gauche + i * pas + (pas - largeur) / 2).toFixed(1)}" y="${(haut + zone - h).toFixed(1)}" width="${largeur.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5"></rect>`;
   }).join('');
   const premier = parJour[0].jour;
   const dernier = parJour[parJour.length - 1].jour;

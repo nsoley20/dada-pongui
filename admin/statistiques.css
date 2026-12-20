@@ -7,8 +7,8 @@
 .graphique { margin: clamp(32px, 7vw, 52px) 0 0; }
 .graphique h2, .plus-lus h2 { margin: 0 0 12px; color: rgb(255 255 255 / .78); }
 .graphique svg { display: block; width: 100%; height: auto; overflow: visible; }
-.graphique .barre { fill: var(--bleu-pale); }
-.graphique .barre.vide-jour { fill: rgb(255 255 255 / .22); }
+.graphique .jour-barre { fill: var(--bleu-pale); }
+.graphique .jour-barre.vide-jour { fill: rgb(255 255 255 / .22); }
 .graphique .ligne { stroke: rgb(255 255 255 / .24); stroke-width: 1; }
 .graphique text { fill: rgb(255 255 255 / .82); font: 500 11px var(--sans); }
 .graphique .fin { text-anchor: end; }
@@ -26,3 +26,5 @@
 /* Masqué à l’écran, lu par les lecteurs d’écran, sans élargir la page. */
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 table.visually-hidden { display: block; }
+#stats svg text.fin { text-anchor: end; }
+#stats svg { overflow: visible; }

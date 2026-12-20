@@ -30,12 +30,12 @@ const PRIVE = /^(?:maquettes|docs|node_modules|dist|scripts|tests|api|modeles|ar
 // Une fabrication du vrai site, dans des dossiers temporaires, journal capturé
 let sortie;
 let cache;
-let resultat;
 const journal = [];
+const contenuVide = async () => ({ maintenant: new Date(), articles: [], commentaires: [], photos: [] });
 before(async () => {
   sortie = join(temporaire(), 'dist');
   cache = join(temporaire(), 'dada-blog');
-  resultat = await construire({ sortie, cache, journal: (ligne) => journal.push(ligne) });
+  await construire({ sortie, cache, lireContenu: contenuVide, journal: (ligne) => journal.push(ligne) });
 });
 
 test('A_COPIER et RACINE', () => {
@@ -80,10 +80,10 @@ test('robots.txt et les fichiers de la charte, des polices, des scripts et des i
 
 test('rien de privé dans la copie : ni maquettes, ni documents, ni originaux, ni dépendances', () => {
   const copies = fichiersDe(sortie);
-  assert.equal(copies.length, resultat.fichiers);
+  assert.deepEqual(copies, [...fichiersDuSite(), 'blog/index.html'].sort());
   for (const f of copies) {
     assert.doesNotMatch(f, PRIVE);
-    assert.ok(A_COPIER.some((e) => f === e || f.startsWith(`${e}/`)), `${f} n’est pas à copier`);
+    assert.ok(A_COPIER.some((e) => f === e || f.startsWith(`${e}/`)) || f === 'blog/index.html', `${f} n’est pas à copier`);
   }
   assert.ok(!existsSync(join(sortie, 'Dada Pongui.html')));
   assert.ok(!existsSync(join(sortie, 'maquettes')) && !existsSync(join(sortie, 'docs')));
@@ -91,7 +91,7 @@ test('rien de privé dans la copie : ni maquettes, ni documents, ni originaux, n
 });
 
 test('le journal : le cache vide au premier passage, puis le nombre de fichiers recopiés', () => {
-  assert.deepEqual(journal, ['Cache de fabrication : vide', `Fabrication : site recopié (${resultat.fichiers} fichiers)`]);
+  assert.deepEqual(journal, ['Cache de fabrication : vide', 'Fabrication : 0 articles, 1 page, 0 photos (0 Ko téléchargés)']);
   const temoin = JSON.parse(readFileSync(join(cache, 'temoin.json'), 'utf8'));
   assert.match(temoin.derniere, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
   assert.ok(Math.abs(Date.now() - Date.parse(temoin.derniere)) < 60_000);
@@ -103,13 +103,20 @@ test('au second passage, le témoin est trouvé et la sortie repart de zéro', a
   mkdirSync(join(sortie2, 'blog', 'ancien'), { recursive: true });
   writeFileSync(join(sortie2, 'blog', 'ancien', 'index.html'), 'un article retiré');
   const lignes = [];
-  const r = await construire({ sortie: sortie2, cache, journal: (ligne) => lignes.push(ligne) });
+  const r = await construire({ sortie: sortie2, cache, lireContenu: contenuVide, journal: (ligne) => lignes.push(ligne) });
   assert.equal(lignes[0], `Cache de fabrication : trouvé (dernière fabrication ${premiere})`);
-  assert.equal(lignes.at(-1), `Fabrication : site recopié (${r.fichiers} fichiers)`);
-  assert.ok(!existsSync(join(sortie2, 'blog')), 'l’ancienne sortie n’a pas été vidée');
+  assert.equal(lignes.at(-1), 'Fabrication : 0 articles, 1 page, 0 photos (0 Ko téléchargés)');
+  assert.ok(!existsSync(join(sortie2, 'blog', 'ancien')), 'l’ancienne sortie n’a pas été vidée');
+  assert.ok(existsSync(join(sortie2, 'blog', 'index.html')));
   assert.ok(existsSync(join(sortie2, 'index.html')));
   const seconde = JSON.parse(readFileSync(join(cache, 'temoin.json'), 'utf8')).derniere;
   assert.ok(Date.parse(seconde) >= Date.parse(premiere), 'le témoin n’a pas été réécrit');
+});
+
+test('la fabrication refuse de supprimer la racine du site', async () => {
+  const index = readFileSync(join(RACINE, 'index.html'), 'utf8');
+  await assert.rejects(construire({ sortie: RACINE, lireContenu: contenuVide }), /ne peut pas être la racine du site/);
+  assert.equal(readFileSync(join(RACINE, 'index.html'), 'utf8'), index);
 });
 
 // ===== Un petit site d’essai, hors de tout dépôt git =====
@@ -153,12 +160,13 @@ test('sans git, construire() recopie le site d’essai et passe son accueil par 
   const racine = siteEssai();
   const lignes = [];
   const r = await sansGit(racine, () => construire({
-    racine, sortie: join(racine, 'dist'), cache: join(racine, 'node_modules', '.cache', 'dada-blog'), journal: (l) => lignes.push(l),
+    racine, sortie: join(racine, 'dist'), cache: join(racine, 'node_modules', '.cache', 'dada-blog'),
+    lireContenu: contenuVide, journal: (l) => lignes.push(l),
   }));
   assert.deepEqual(r, { fichiers: SITE_ESSAI.length });
-  assert.deepEqual(fichiersDe(join(racine, 'dist')), SITE_ESSAI);
+  assert.deepEqual(fichiersDe(join(racine, 'dist')), [...SITE_ESSAI, 'blog/index.html'].sort());
   assert.equal(readFileSync(join(racine, 'dist', 'index.html'), 'utf8'), '<nav>\r\n  <a href="#livres">Livres</a>\r\n</nav>\r\n');
   assert.equal(readFileSync(join(racine, 'dist', 'robots.txt'), 'utf8'), 'contenu de robots.txt');
-  assert.deepEqual(lignes, ['Cache de fabrication : vide', 'Fabrication : site recopié (5 fichiers)']);
+  assert.deepEqual(lignes, ['Cache de fabrication : vide', 'Fabrication : 0 articles, 1 page, 0 photos (0 Ko téléchargés)']);
   assert.ok(existsSync(join(racine, 'node_modules', '.cache', 'dada-blog', 'temoin.json')));
 });

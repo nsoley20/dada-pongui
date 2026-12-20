@@ -1,6 +1,7 @@
 // Tests des gabarits communs : dates à l’heure de Libreville, chemins et images des photos, document complet.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   INDEXER, dateIso, dateLongue, baliseDate, minutesTexte, rogner,
   cheminsPhoto, imagePhoto, couvertureConnue, documentHtml,
@@ -123,6 +124,13 @@ test('couvertureConnue : la photo de couverture si la liste la connaît', () => 
   assert.equal(couvertureConnue({}, photos), null);
   assert.equal(couvertureConnue(null, photos), null);
   assert.equal(couvertureConnue({ couverture: { photo: 'p1' } }, undefined), null);
+});
+
+test('une photo verticale garde son ratio et ne dépasse pas la hauteur visible', () => {
+  const portrait = { ...PHOTO, largeur: 1200, hauteur: 1600 };
+  assert.match(imagePhoto(portrait), /width="1200" height="1600"/);
+  const css = readFileSync(new URL('../assets/blog/blog.css', import.meta.url), 'utf8');
+  assert.match(css, /\.photo img \{ width: auto; max-width: 100%; max-height: min\(76svh, 920px\); margin-inline: auto;/);
 });
 
 // Le document attendu, recopié du contrat : il garde la structure de la page.

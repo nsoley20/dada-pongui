@@ -49,6 +49,12 @@ test('site a une seule ligne, id 1, compteur à 0', async () => {
   assert.equal(lignes[0].constructions_du_jour, 0);
 });
 
+test('la base d’essai garde int en nombre et imite bigint de Neon en chaîne', async () => {
+  const [ligne] = await requete('select 12::int as entier, 12::bigint as grand_entier');
+  assert.equal(ligne.entier, 12);
+  assert.equal(ligne.grand_entier, '12');
+});
+
 test('un second migrer() ne fait rien', async () => {
   await migrer({ journal: () => {} });
   const lignes = await requete('select nom from migrations');

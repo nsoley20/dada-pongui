@@ -316,7 +316,7 @@ p { text-wrap: pretty; }
 .parole .pied-carte img { width: auto; height: 30px; }
 .parole .pied-carte img:only-child { margin-left: auto; }   /* sans référence, le monogramme reste à droite */
 .photo { max-width: 46rem !important; margin-block: 2.1em; }
-.photo img { width: 100%; border-radius: var(--coin); }
+.photo img { width: auto; max-width: 100%; max-height: min(76svh, 920px); margin-inline: auto; border-radius: var(--coin); }
 .photo figcaption { max-width: var(--colonne); margin: 12px auto 0; font-size: 15px; line-height: 1.45; color: var(--encre-2); }
 .video { max-width: 46rem !important; margin-block: 2.1em; border-radius: var(--coin); overflow: hidden; background: var(--bleu-fonce); color: #fff; }
 /* Une seule case en 16/9 pour l'aplat, la vignette puis le lecteur : rien ne la fait grandir,

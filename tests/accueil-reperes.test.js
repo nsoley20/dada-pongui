@@ -3,7 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { accueilAvecBlog } from '../modeles/accueil.js';
+import { accueilAvecBlog, sectionAccueil } from '../modeles/accueil.js';
+import { minutesDeLecture } from '../partage/lecture.js';
+import { PHOTOS_ESSAI, articlesEssai, versLecture } from './aide/exemples.js';
 
 // L’expression du contrat : un bloc va du début de la ligne de « blog:debut » à la fin de la
 // ligne de « blog:fin », saut de ligne compris
@@ -101,6 +103,35 @@ test('une section qui contient un repère le garde : seuls les repères de la pa
   const { source } = exemple('\n');
   const section = '<section id="blog"><!-- blog:fin --></section>';
   assert.ok(accueilAvecBlog(source, section).includes(`  ${section}\n`));
+});
+
+test('la section d’accueil montre au plus trois articles, leurs dates, durées et photos connues', () => {
+  const articles = articlesEssai(4).map(versLecture);
+  const photos = new Map(PHOTOS_ESSAI.map((photo) => [photo.id, photo]));
+  assert.equal(sectionAccueil({ articles: [], photos }), '');
+
+  const html = sectionAccueil({ articles, photos });
+  assert.equal((html.match(/class="ba-une"/g) ?? []).length, 1);
+  assert.equal((html.match(/<h3>/g) ?? []).length, 3);
+  assert.equal((html.match(/class="ba-date capitales"/g) ?? []).length, 3);
+  assert.ok(html.includes('<h2 class="titre" id="blog-titre">Le blog</h2>'));
+  assert.ok(html.includes('<h3>Titre d’essai n° 1</h3>'));
+  assert.ok(html.includes(`<time datetime="2027-01-12">12 janvier 2027</time> · ${minutesDeLecture(articles[0].contenu)} min de lecture`));
+  assert.ok(html.includes(`/blog/photos/${PHOTOS_ESSAI[0].id}-800.webp`));
+  assert.ok(html.includes('<h3>Titre d’essai n° 2</h3>'));
+  assert.ok(html.includes('<h3>Titre d’essai n° 3</h3>'));
+  assert.ok(!html.includes('Titre d’essai n° 4'));
+  assert.ok(html.includes('<a class="lien" href="/blog/">Tous les articles</a>'));
+});
+
+test('la section d’accueil échappe le titre et l’adresse d’un article', () => {
+  const article = versLecture(articlesEssai(1)[0]);
+  article.adresse = '"><script>';
+  article.contenu.titre = '<script>alert(1)</script>';
+  const html = sectionAccueil({ articles: [article], photos: new Map() });
+  assert.ok(html.includes('href="/blog/&quot;&gt;&lt;script&gt;/">'));
+  assert.ok(html.includes('<h3>&lt;script&gt;alert(1)&lt;/script&gt;</h3>'));
+  assert.ok(!html.includes('<h3><script>'));
 });
 
 // ===== Le vrai index.html =====

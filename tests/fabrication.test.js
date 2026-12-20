@@ -25,7 +25,7 @@ function options(dossier, extras = {}) {
     sortie: join(dossier, 'dist'),
     cache: join(dossier, 'cache'),
     site: SITE_ESSAI,
-    lireContenu: () => lireContenuPublie(),
+    lireContenu: () => lireContenuPublie({ quand: new Date('2027-06-01T00:00:00Z') }),
     telecharger: async (url) => {
       if (url.startsWith('https://i.ytimg.com/')) throw new Error('Vignette factice absente');
       return Buffer.from(`image factice : ${url}`);

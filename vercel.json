@@ -48,6 +48,12 @@
       ]
     }
   ],
+  "crons": [
+    {
+      "path": "/api/admin/cron",
+      "schedule": "0 5 * * *"
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/admin/:chemin*",

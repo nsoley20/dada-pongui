@@ -8,10 +8,13 @@ import { cookieSession, cookieEffacee, ouvrirSession, sessionValide, fermerSessi
 import { blocageConnexion, noterEchecConnexion } from './_lib/limites.js';
 import { demanderFabrication, marquerContenuModifie } from './_lib/fabrication.js';
 import { photosCitees, validerBrouillon } from './_lib/validation.js';
-import { VERSION_PUBLIEE_SQL } from './_lib/contenu.js';
+import { VERSION_PUBLIEE_SQL, titreDeContenu } from './_lib/contenu.js';
+import { routesPublications } from './_lib/routes-publications.js';
+import { routesModeration } from './_lib/routes-moderation.js';
 import { adresseDepuisTitre, adresseLibre } from '../partage/adresses.js';
 import { reconnaitreAudio, reconnaitreVideo } from '../partage/medias.js';
 import { pageArticle } from '../modeles/article.js';
+import { estPublication } from '../modeles/publication.js';
 
 const BROUILLON_VIDE = { titre: '', resume: '', couverture: null, blocs: [] };
 const OEMBED = {
@@ -20,6 +23,7 @@ const OEMBED = {
 };
 
 const debutDe = (brouillon) => {
+  if (estPublication(brouillon)) return [...String(brouillon.texte ?? '').trim().replace(/\s+/g, ' ')].slice(0, 140).join('');
   for (const b of brouillon?.blocs ?? []) {
     if (b?.type === 'paragraphe') {
       const t = (b.morceaux ?? []).map((m) => m?.texte ?? '').join('').trim();
@@ -63,19 +67,22 @@ export function creerGestionnaire({ appeler = (...a) => fetch(...a), maintenant 
     const [{ nombre }] = await requete("select count(*) as nombre from commentaires where statut = 'attente'");
     const recents = await requete("select prenom, cree_le from commentaires where statut = 'attente' order by cree_le desc limit 1");
     const brouillons = (await requete('select id, brouillon, modifie_le from articles where en_ligne is null order by modifie_le desc')).map((a) => ({
-      id: a.id, titre: a.brouillon?.titre ?? '', debut: debutDe(a.brouillon), modifie_le: a.modifie_le,
+      id: a.id, titre: titreDeContenu(a.brouillon), debut: debutDe(a.brouillon), modifie_le: a.modifie_le, genre: estPublication(a.brouillon) ? 'publication' : 'article',
     }));
     const en_ligne = (await requete(
       `select a.id, a.adresse, a.en_ligne, a.publie_le, a.modifie_le > a.mis_a_jour_le as a_mettre_a_jour,
               (select count(*) from commentaires c where c.article_id = a.id and c.statut = 'approuve') as commentaires,
-              p.url_petite
+              (a.publie_le > now()) as programme, p.url_petite
          from articles a
-         left join photos p on p.id::text = a.en_ligne->'couverture'->>'photo'
+         left join photos p on p.id::text = coalesce(a.en_ligne->'couverture'->>'photo', a.en_ligne->'photos'->0->>'photo')
         where a.en_ligne is not null order by a.publie_le desc nulls last, a.id`,
     )).map((a) => ({
       id: a.id,
       adresse: a.adresse,
-      titre: a.en_ligne?.titre ?? '',
+      titre: titreDeContenu(a.en_ligne),
+      genre: estPublication(a.en_ligne) ? 'publication' : 'article',
+      debut: debutDe(a.en_ligne),
+      programme: Boolean(a.programme),
       publie_le: a.publie_le,
       commentaires: Number(a.commentaires),
       a_mettre_a_jour: Boolean(a.a_mettre_a_jour),
@@ -134,23 +141,49 @@ export function creerGestionnaire({ appeler = (...a) => fetch(...a), maintenant 
     return repondre(res, 204);
   }
 
-  async function publier(res, id) {
+  // L’adresse d’une publication : les 8 premiers mots du texte, ou « publication » s’il n’y a que des photos.
+  const baseAdresse = (b) => {
+    if (!estPublication(b)) return adresseDepuisTitre(b.titre);
+    const mots = String(b.texte ?? '').split(/\s+/).filter(Boolean).slice(0, 8).join(' ');
+    const base = adresseDepuisTitre(mots);
+    return !mots || (base === 'article' && !/article/i.test(mots)) ? 'publication' : base;
+  };
+
+  async function publier(req, res, id) {
+    const corps = await lireJson(req);
+    if (corps.invalide) return erreur(res, 400, MESSAGES.illisible);
+    let demande = null;
+    if (corps.programme_le !== undefined && corps.programme_le !== null) {
+      demande = typeof corps.programme_le === 'string' ? new Date(corps.programme_le) : null;
+      if (!demande || Number.isNaN(demande.getTime())) return erreur(res, 400, 'Cette date n’est pas lisible.');
+    }
     const a = await lireArticle(id);
     if (!a) return erreur(res, 404, MESSAGES.introuvable);
     const b = a.brouillon;
-    if (!String(b?.titre ?? '').trim() || !Array.isArray(b?.blocs) || b.blocs.length === 0) {
+    if (estPublication(b)) {
+      if (!String(b.texte ?? '').trim() && !(Array.isArray(b.photos) && b.photos.length)) {
+        return erreur(res, 400, 'Écrivez quelques mots ou ajoutez une photo avant de publier.');
+      }
+    } else if (!String(b?.titre ?? '').trim() || !Array.isArray(b?.blocs) || b.blocs.length === 0) {
       return erreur(res, 400, 'Ajoutez un titre avant de publier.');
     }
+    // On ne programme que ce qui n’est pas déjà visible : un article en ligne ne disparaît pas.
+    const quand = maintenant();
+    const visible = a.en_ligne !== null && a.publie_le && new Date(a.publie_le) <= quand;
+    const programme = Boolean(demande && demande > quand && !visible);
     let ligne = null;
     for (let essai = 0; essai < 3 && !ligne; essai++) {
       const prises = (await requete('select adresse from articles where adresse is not null and id <> $1', [id])).map((r) => r.adresse);
-      const adresse = a.adresse ?? adresseLibre(adresseDepuisTitre(b.titre), prises);
+      const adresse = a.adresse ?? adresseLibre(baseAdresse(b), prises);
       try {
         const resultats = await lot([
           [`update articles set adresse = coalesce(adresse, $2), en_ligne = brouillon,
-                                publie_le = coalesce(publie_le, now()), mis_a_jour_le = now()
-             where id = $1 returning adresse, ${VERSION_PUBLIEE_SQL} as version_publiee`, [id, adresse]],
-          ['update site set contenu_modifie_le = now() where id = 1', []],
+                                publie_le = case when $3::timestamptz is not null then $3::timestamptz
+                                                 when publie_le > now() then now()
+                                                 else coalesce(publie_le, now()) end,
+                                mis_a_jour_le = now()
+             where id = $1 returning adresse, ${VERSION_PUBLIEE_SQL} as version_publiee`, [id, adresse, programme ? demande.toISOString() : null]],
+          ...(programme ? [] : [['update site set contenu_modifie_le = now() where id = 1', []]]),
         ]);
         ligne = resultats[0][0];
       } catch (e) {
@@ -158,8 +191,9 @@ export function creerGestionnaire({ appeler = (...a) => fetch(...a), maintenant 
       }
     }
     if (!ligne) return erreur(res, 500, MESSAGES.interne);
-    const f = await fabriquer();
-    return repondre(res, 200, { adresse: ligne.adresse, version_publiee: ligne.version_publiee, ...f });
+    // Programmé : rien ne change sur le site avant la date, la tâche quotidienne s’en chargera.
+    const f = programme ? { fabrication: 'attente' } : await fabriquer();
+    return repondre(res, 200, { adresse: ligne.adresse, version_publiee: ligne.version_publiee, ...f, programme });
   }
 
   async function retirer(res, id) {
@@ -219,6 +253,9 @@ export function creerGestionnaire({ appeler = (...a) => fetch(...a), maintenant 
     return repondre(res, 200, { type, source: lu.source, url: lu.url, titre, vignette });
   }
 
+  const publications = routesPublications({ maintenant, appeler, env });
+  const moderation = routesModeration({ maintenant, appeler, env });
+
   return async function gestionnaire(req, res) {
     try {
       const chemin = cheminDe(req);
@@ -240,7 +277,12 @@ export function creerGestionnaire({ appeler = (...a) => fetch(...a), maintenant 
         return repondre(res, 204);
       }
 
-      if (!(await sessionValide(req, maintenant()))) return erreur(res, 401, MESSAGES.reconnexion);
+      const connecte = await sessionValide(req, maintenant());
+      // La tâche quotidienne (cron) s’identifie par son secret, les autres routes par la session.
+      if (await publications(req, res, { chemin, methode, session: connecte })) return undefined;
+      if (!connecte) return erreur(res, 401, MESSAGES.reconnexion);
+
+      if (await moderation(req, res, { chemin, methode, session: connecte })) return undefined;
 
       const [ressource, id, action] = parties;
       if (ressource === 'session' && parties.length === 1) return permises('GET') ? repondre(res, 200, { connecte: true }) : undefined;
@@ -261,7 +303,7 @@ export function creerGestionnaire({ appeler = (...a) => fetch(...a), maintenant 
           if (methode === 'GET') return await ficheArticle(res, id);
           return methode === 'PUT' ? await enregistrer(req, res, id) : await supprimer(res, id);
         }
-        if (action === 'publier') return permises('POST') ? await publier(res, id) : undefined;
+        if (action === 'publier') return permises('POST') ? await publier(req, res, id) : undefined;
         if (action === 'retirer') return permises('POST') ? await retirer(res, id) : undefined;
         if (action === 'apercu') return permises('GET') ? await apercu(req, res, id) : undefined;
       }

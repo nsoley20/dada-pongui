@@ -38,6 +38,24 @@ function demarrer() {
     }).catch(() => {});
   }
   $('voir').href = lien;
+  const adresseFb = (u) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}`;
+  $('facebook').href = adresseFb(location.origin + lien);
+
+  // Publication programmée : rien à attendre, la page n'existe pas encore.
+  const programme = params.get('programme');
+  if (programme && !Number.isNaN(Date.parse(programme))) {
+    const quand = new Date(programme).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+    $('en-cours').hidden = true;
+    $('en-ligne').hidden = false;
+    $('titre-ligne').textContent = 'C’est programmé.';
+    $('message-fin').textContent = `Elle paraîtra le ${quand}, au prochain passage du site (chaque matin à 6\u00a0h et à chaque publication).`;
+    $('message-fin').hidden = false;
+    $('facebook').hidden = true;
+    $('whatsapp').hidden = true;
+    $('voir').hidden = true;
+    document.title = 'C’est programmé · Mon blog';
+    return;
+  }
   $('whatsapp').href = `https://wa.me/?text=${encodeURIComponent(location.origin + lien)}`;
 
   try {

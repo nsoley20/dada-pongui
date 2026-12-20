@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/polices/polices.css">
+<link rel="stylesheet" href="/assets/blog/blog.css">
+<link rel="stylesheet" href="/admin/admin.css">
+<title>Commentaires à valider · Mon blog</title>
+</head>
+<body>
+<noscript><p class="sans-js">Le back office a besoin de JavaScript : activez-le dans votre navigateur.</p></noscript>
+
+<header class="ab">
+  <a class="ab-lien retour capitales" href="/admin/">Retour</a>
+  <p class="etat capitales" id="etat" aria-live="polite"></p>
+</header>
+
+<main class="ab-page">
+  <h1 class="ab-titre">Commentaires à valider</h1>
+  <p class="ab-intro">Une fois approuvés, ils paraissent sous l’article environ une minute plus tard.</p>
+  <p class="ab-intro" id="message" role="status" hidden></p>
+  <ol class="lettres" id="lettres"></ol>
+</main>
+<script type="module" src="/admin/js/commentaires.js"></script>
+</body>
+</html>

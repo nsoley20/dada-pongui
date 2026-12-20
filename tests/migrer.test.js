@@ -1,5 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { instructions, migrer } from '../scripts/migrer.mjs';
@@ -58,8 +59,9 @@ test('la base d’essai garde int en nombre et imite bigint de Neon en chaîne',
 test('un second migrer() ne fait rien', async () => {
   await migrer({ journal: () => {} });
   const lignes = await requete('select nom from migrations');
-  assert.equal(lignes.length, 1);
-  assert.equal(lignes[0].nom, '001-depart.sql');
+  const fichiers = readdirSync(new URL('../scripts/migrations/', import.meta.url)).filter((f) => /^\d{3}-.+\.sql$/.test(f));
+  assert.equal(lignes.length, fichiers.length);
+  assert.ok(lignes.some((l) => l.nom === '001-depart.sql'));
 });
 
 test('le statut d’un commentaire inconnu est refusé', async () => {

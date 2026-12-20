@@ -118,7 +118,7 @@ test('la tête du document : titre, description, adresse, image, genre, version,
 
 test('la tête de l’article : date, temps de lecture, titre et chapeau', () => {
   assert.ok(page().includes([
-    '<article>',
+    `<article data-article="${A1.id}">`,
     '  <header class="article-tete bleu">',
     `    <p class="meta capitales"><a href="/blog/">Blog</a> · <time datetime="2027-01-12">12 janvier 2027</time> · ${minutesDeLecture(A1.contenu)} min de lecture</p>`,
     '    <h1 class="article-titre">Titre d’essai n° 1</h1>',

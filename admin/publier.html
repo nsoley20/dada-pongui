@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/polices/polices.css">
+<link rel="stylesheet" href="/assets/blog/blog.css">
+<link rel="stylesheet" href="/admin/admin.css">
+<title>Quoi de neuf ? · Mon blog</title>
+</head>
+<body class="plateau-page">
+<noscript><p class="sans-js">Le back office a besoin de JavaScript : activez-le dans votre navigateur.</p></noscript>
+
+<div class="plateau" id="plateau">
+  <header class="pl-tete">
+    <button class="lien" type="button" id="fermer">Fermer</button>
+    <h1>Créer une publication</h1>
+    <button class="btn" type="button" id="publier">Publier</button>
+  </header>
+  <p class="pl-etat"><span id="etat" role="status">Nouvelle publication</span><span class="hors-ligne-mot"> · Votre texte est gardé sur ce téléphone.</span></p>
+
+  <main class="pl-corps">
+    <p class="erreur-pub" id="pub-erreur" role="alert" hidden></p>
+    <div class="auteur">
+      <span class="av"><img src="/assets/charte/dp-monogramme-blanc.svg" alt=""></span>
+      <div><strong>Dada Pongui <span class="avec" id="avec"></span></strong><span class="ou">Blog · tout le monde</span></div>
+    </div>
+
+    <div class="champ-texte" id="champ-texte" data-fond="">
+      <textarea class="texte-pub" id="texte" rows="2" maxlength="5000" aria-label="Quoi de neuf, Dada ?" placeholder="Quoi de neuf, Dada&nbsp;?"></textarea>
+    </div>
+    <ul class="mentions" id="mentions" hidden aria-label="Noms proposés"></ul>
+    <p class="encore" id="compte" hidden></p>
+    <p class="encore">Tapez «&nbsp;@&nbsp;» pour nommer quelqu’un.</p>
+
+    <div class="fonds" role="group" aria-label="Fond du texte">
+      <span class="capitales">Fond</span>
+      <button type="button" data-fond="aucun" aria-pressed="true">Aucun</button>
+      <button type="button" data-fond="bleu" aria-pressed="false">Bleu</button>
+      <button type="button" data-fond="or" aria-pressed="false">Or</button>
+    </div>
+    <p class="encore" id="fond-aide"></p>
+
+    <section class="photos-pub" aria-label="Photos">
+      <ol id="photos"></ol>
+      <ul id="envois" class="envois"></ul>
+      <p class="encore" id="photos-compte" hidden></p>
+    </section>
+
+    <p class="encore" id="lien-actuel"></p>
+    <p class="encore" id="programme-resume" hidden></p>
+    <p class="encore" id="titre-page"></p>
+
+    <section class="apercu-pub" aria-labelledby="ap-titre">
+      <h2 class="capitales" id="ap-titre">Ce que verront les lecteurs</h2>
+      <div id="apercu"></div>
+      <button class="btn trait" type="button" id="voir-lecteurs">Voir comme les lecteurs</button>
+    </section>
+  </main>
+
+  <div class="bac" role="toolbar" aria-label="Ajouter à votre publication">
+    <div class="poignee"></div>
+    <p>Ajouter à votre publication</p>
+    <ul>
+      <li><button type="button" id="b-photos"><span>Photos</span><small>jusqu’à 20</small></button></li>
+      <li><button type="button" id="b-lien" data-ouvre="lien"><span>Vidéo, audio</span><small>un lien</small></button></li>
+      <li><button type="button" id="b-id" data-ouvre="identifier"><span>Identifier</span><small>des noms</small></button></li>
+      <li><button type="button" id="b-lieu" data-ouvre="lieu"><span>Lieu</span><small>Libreville</small></button></li>
+      <li><button type="button" id="b-parole" data-ouvre="parole"><span>Parole</span><small>un verset</small></button></li>
+      <li><button type="button" id="b-prog" data-ouvre="programmer"><span>Programmer</span><small>plus tard</small></button></li>
+    </ul>
+  </div>
+</div>
+
+<input type="file" id="fichier" accept="image/*" multiple hidden>
+<p class="avis-pub" id="avis" role="status" hidden></p>
+
+<div class="voile" id="voile" hidden></div>
+
+<div class="feuille-pub" id="f-lien" role="dialog" aria-labelledby="t-lien" hidden>
+  <div class="poignee"></div>
+  <h2 id="t-lien">Une vidéo ou un son</h2>
+  <label class="etiq">C’est
+    <select id="lien-type"><option value="video">une vidéo</option><option value="audio">un son</option></select></label>
+  <label class="etiq">Le lien
+    <input class="chercher" id="lien-url" type="url" inputmode="url" placeholder="Collez un lien YouTube, Facebook ou SoundCloud" autocomplete="off"></label>
+  <p class="encore" id="lien-msg" role="status"></p>
+  <button class="btn large" type="button" id="lien-ok">Ajouter ce lien</button>
+  <button class="lien" type="button" id="lien-retirer" hidden>Retirer le lien</button>
+  <button class="lien" type="button" data-ferme>Fermer</button>
+</div>
+
+<div class="feuille-pub haute" id="f-identifier" role="dialog" aria-labelledby="t-id" hidden>
+  <div class="poignee"></div>
+  <h2 id="t-id">Avec qui&nbsp;?</h2>
+  <input class="chercher" id="id-chercher" placeholder="Chercher ou écrire un nom" autocomplete="off" maxlength="60" aria-label="Chercher ou écrire un nom">
+  <ul class="choisis" id="id-choisis"></ul>
+  <h3 class="capitales">Déjà identifiés</h3>
+  <ul class="personnes" id="id-liste"></ul>
+  <p class="ajouter-nom"><button class="lien" type="button" id="id-libre" hidden>Ajouter «&nbsp;<span id="id-libre-nom"></span>&nbsp;» comme nouvelle personne</button></p>
+  <button class="btn large" type="button" data-ferme>Terminé</button>
+</div>
+
+<div class="feuille-pub" id="f-lieu" role="dialog" aria-labelledby="t-lieu" hidden>
+  <div class="poignee"></div>
+  <h2 id="t-lieu">Où êtes-vous&nbsp;?</h2>
+  <ul class="lieux" id="lieux"></ul>
+  <input class="chercher" id="lieu-libre" placeholder="Un autre lieu" maxlength="80" aria-label="Un autre lieu">
+  <button class="btn large" type="button" id="lieu-ok">Ajouter ce lieu</button>
+  <button class="lien" type="button" id="lieu-retirer">Sans lieu</button>
+</div>
+
+<div class="feuille-pub" id="f-parole" role="dialog" aria-labelledby="t-parole" hidden>
+  <div class="poignee"></div>
+  <h2 id="t-parole">Une parole</h2>
+  <label class="etiq">Le verset ou la citation
+    <textarea class="chercher" id="parole-texte" rows="3" maxlength="1000"></textarea></label>
+  <label class="etiq">La référence
+    <input class="chercher" id="parole-ref" maxlength="120" placeholder="Par exemple Psaume 23"></label>
+  <button class="btn large" type="button" id="parole-ok">Terminé</button>
+</div>
+
+<div class="feuille-pub" id="f-programmer" role="dialog" aria-labelledby="t-prog" hidden>
+  <div class="poignee"></div>
+  <h2 id="t-prog">Programmer pour plus tard</h2>
+  <label class="etiq">Date et heure
+    <input class="chercher" id="prog-quand" type="datetime-local"></label>
+  <p class="encore" id="prog-msg" role="status"></p>
+  <p class="conseil-pub" id="prog-prevenir" role="status" hidden></p>
+  <button class="btn large" type="button" id="prog-ok" disabled>Garder ce moment</button>
+  <button class="lien" type="button" id="prog-retirer" hidden>Publier tout de suite</button>
+</div>
+
+<div class="plein-public" id="public" hidden>
+  <header class="ab"><span class="ab-nom"><img src="/assets/charte/dp-monogramme-blanc.svg" alt="Dada Pongui"></span><button class="ab-lien capitales lien-barre" type="button" id="public-fermer">Revenir</button></header>
+  <main class="fil">
+    <p class="post-titre">Blog · dernière publication</p>
+    <div id="public-carte"></div>
+  </main>
+</div>
+
+<dialog class="tiroir papier" id="conflit" aria-labelledby="conflit-titre">
+  <h2 id="conflit-titre" tabindex="-1" autofocus>Cette publication a été modifiée sur un autre appareil.</h2>
+  <p class="message">Gardez le texte de ce téléphone, ou prenez l’autre version. Celle que vous écartez reste en copie de secours sur ce téléphone.</p>
+  <div class="boutons">
+    <button class="btn large" type="button" id="conflit-garder">Garder ce téléphone</button>
+    <button class="lien" type="button" id="conflit-prendre">Prendre l’autre version</button>
+  </div>
+</dialog>
+<script type="module" src="/admin/js/publier.js"></script>
+</body>
+</html>

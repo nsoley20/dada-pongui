@@ -411,3 +411,58 @@ p { text-wrap: pretty; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .progression { display: none; }
 }
+
+/* ===== La carte de publication (« Quoi de neuf, Dada ? ») =====
+   D'après le plateau V2 (écran 4) : en-tête avec monogramme, texte en Bastia, mosaïque, compte des
+   photos écrit dessous (rien n'est posé sur une photo), média, parole. */
+.post { border-radius: var(--coin); background: var(--papier-clair); color: var(--bleu); overflow: hidden; box-shadow: 0 34px 60px -34px rgb(2 10 26 / .8); --btn: var(--bleu); --btn-texte: #fff; --anneau: var(--bleu); text-align: left; }
+.post a { color: var(--bleu); }
+.post .auteur { display: flex; align-items: center; gap: 12px; padding: 16px 18px 0; }
+.post .auteur .av { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--bleu); }
+.post .auteur .av img { width: 24px; height: auto; }
+.post .auteur strong { display: block; font: 600 17px/1.2 var(--sans); }
+.post .auteur small { display: block; margin-top: 3px; color: #3B4A80; font-size: 13px; }
+.post .avec { font-weight: 400; color: #3B4A80; }
+.post .avec b { color: var(--bleu); font-weight: 600; }
+.post .txt { padding: 12px 18px 14px; font: 500 21px/1.38 var(--serif); overflow-wrap: anywhere; }
+.post .txt p { margin: 0 0 .7em; }
+.post .txt p:last-child { margin-bottom: 0; }
+.post .txt.fond-bleu, .post .txt.fond-or { display: grid; align-content: center; min-height: 14rem; margin: 14px 18px; padding: 28px 24px; border-radius: calc(var(--coin) - 8px); font-size: clamp(24px, 3vw, 32px); font-weight: 700; line-height: 1.2; text-align: center; }
+.post .txt.fond-bleu { background: var(--bleu); color: #fff; --anneau: #fff; }
+.post .txt.fond-bleu a { color: #fff; }
+.post .txt.fond-or { background: var(--or); color: var(--bleu); }
+.post .mosaique { display: grid; gap: 4px; margin: 0; height: 260px; overflow: hidden; }
+.post .mosaique figure { margin: 0; min-width: 0; min-height: 0; }
+.post .mosaique img { width: 100%; height: 100%; object-fit: cover; }
+.post .mosaique.m1 { height: auto; }
+.post .mosaique.m1 img { height: auto; max-height: min(76svh, 760px); }
+.post .mosaique.m2 { grid-template-columns: 1fr 1fr; }
+.post .mosaique.m3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+.post .mosaique.m3 figure:first-child { grid-row: span 2; }
+@media (min-width: 700px) { .post .mosaique { height: 340px; } }
+.post .encore { margin: 8px 18px 0; font-size: 13px; color: #3B4A80; }
+.pub-media, .pub-parole { padding: 0 18px; }
+.post .pub-media .video, .post .pub-media .audio { margin-block: 14px; }
+.post .pub-parole .parole { margin-block: 14px; }
+.post .bas { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 14px 18px 16px; font-size: 14px; }
+.post .bas a { padding: 8px 0; }
+.post > :last-child:not(.bas) { margin-bottom: 18px; }
+/* Dans la liste : sur le bleu, à la largeur d'une colonne ; les règles des lignes d'articles ne s'y appliquent pas */
+.pub-une { max-width: 44rem; margin-inline: auto; }
+.articles li.pub { padding: 24px 0 28px; }
+.articles li.pub .post { max-width: 44rem; margin-inline: auto; }
+.articles .post a { display: inline; padding: 0; }
+.articles .post img { grid-column: auto; grid-row: auto; align-self: auto; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.articles .post .mosaique.m1 img { height: auto; }
+.articles .post .auteur .av img { width: 24px; height: auto; }
+/* La page d'une publication : la carte au centre, la galerie dessous */
+.pub-page { padding: clamp(48px, 8vw, 96px) var(--marge) 0; }
+.pub-page > * { max-width: 44rem; margin-inline: auto; }
+.pub-page .meta { margin-block: 0 22px; color: var(--encre-2); }
+.pub-page .meta a { color: #fff; text-decoration: none; }
+.galerie { margin-top: 40px; }
+.galerie h2 { margin-bottom: 14px; font-family: var(--sans); font-weight: 400; color: var(--encre-2); }
+.galerie ul { display: grid; gap: 22px; margin: 0; padding: 0; list-style: none; }
+.galerie figure { margin: 0; }
+.galerie img { width: auto; max-width: 100%; max-height: min(76svh, 920px); margin-inline: auto; border-radius: var(--coin); }
+.galerie figcaption { margin-top: 10px; font-size: 15px; line-height: 1.45; color: var(--encre-2); }

@@ -3,7 +3,18 @@ import { api } from './api.js';
 import { echapper } from '../../partage/morceaux.js';
 
 const NBSP = '\u00a0';
-const racine = document.getElementById('tableau');
+const racine = typeof document !== 'undefined' ? document.getElementById('tableau') : null;
+
+// Une publication rapide s'ouvre dans l'éditeur rapide, un article dans l'éditeur long.
+export function pageDEdition(a) {
+  return `/admin/${a.genre === 'publication' ? 'publier' : 'editeur'}.html?id=${encodeURIComponent(a.id)}`;
+}
+
+export function titreAffiche(a) {
+  if (a.titre) return a.titre;
+  if (a.genre === 'publication' && a.debut) return a.debut;
+  return a.genre === 'publication' ? 'Publication sans texte' : 'Sans titre';
+}
 
 export function pluriel(n, un, plusieurs) { return `${n} ${n > 1 ? plusieurs : un}`; }
 
@@ -52,10 +63,10 @@ function blocRetard(retard) {
 
 function blocBrouillons(brouillons) {
   if (!brouillons.length) return '';
-  const lignes = brouillons.map((b) => `<a class="brouillon" href="/admin/editeur.html?id=${encodeURIComponent(b.id)}">
+  const lignes = brouillons.map((b) => `<a class="brouillon${b.genre === 'publication' ? ' rapide' : ''}" href="${pageDEdition(b)}">
       <span class="capitales">${modifieLe(b.modifie_le)}</span>
-      <strong>${echapper(b.titre || 'Sans titre')}</strong>
-      <span class="debut">${echapper(b.debut || '')}</span></a>`).join('');
+      <strong>${echapper(titreAffiche(b))}</strong>
+      <span class="debut">${echapper(b.genre === 'publication' && !b.titre ? '' : (b.debut || ''))}</span></a>`).join('');
   return `<section class="groupe" aria-labelledby="g-brouillon"><h2 class="intitule capitales" id="g-brouillon">Brouillon${brouillons.length > 1 ? 's' : ''} · ${brouillons.length}</h2>${lignes}</section>`;
 }
 
@@ -65,14 +76,14 @@ function blocEnLigne(articles) {
     const com = a.commentaires > 0 ? pluriel(a.commentaires, 'commentaire', 'commentaires') : 'aucun commentaire';
     const maj = a.a_mettre_a_jour ? '<span class="a-maj capitales">Modifié, pas encore mis à jour</span>' : '';
     const img = a.couverture?.url_petite ? `<img src="${echapper(a.couverture.url_petite)}" alt="" loading="lazy">` : '';
-    return `<li><a href="/admin/editeur.html?id=${encodeURIComponent(a.id)}"><p class="date capitales">${dateLongue(a.publie_le)}</p><h3>${echapper(a.titre || 'Sans titre')}</h3><p class="com">${com}</p>${maj}${img}</a></li>`;
+    return `<li><a href="${pageDEdition(a)}"><p class="date capitales">${dateLongue(a.publie_le)}</p><h3>${echapper(titreAffiche(a))}</h3><p class="com">${com}</p>${maj}${img}</a></li>`;
   }).join('');
   return `<section class="groupe" aria-labelledby="g-ligne"><h2 class="intitule capitales" id="g-ligne">En ligne · ${articles.length}</h2><ol class="rangs">${lignes}</ol></section>`;
 }
 
 function afficher(t) {
   const vide = !t.brouillons.length && !t.en_ligne.length
-    ? '<section class="groupe"><p class="vide">Rien d’écrit pour le moment. Touchez « Écrire un article » pour commencer.</p></section>' : '';
+    ? '<section class="groupe"><p class="vide">Rien d’écrit pour le moment. Touchez « Quoi de neuf, Dada ? » pour commencer.</p></section>' : '';
   racine.innerHTML = blocAttente(t.attente) + blocRetard(t.retard) + blocBrouillons(t.brouillons) + blocEnLigne(t.en_ligne) + vide;
   const bouton = document.getElementById('mettre-en-ligne');
   if (bouton) bouton.addEventListener('click', () => mettreEnLigne(bouton));
@@ -104,9 +115,11 @@ async function charger() {
   }
 }
 
-document.getElementById('deconnexion').addEventListener('click', async () => {
-  try { await api('/api/admin/deconnexion', { methode: 'POST', sansRedirection: true }); } catch { /* on repart quand même à la connexion */ }
-  location.assign('/admin/connexion.html');
-});
+if (racine) {
+  document.getElementById('deconnexion').addEventListener('click', async () => {
+    try { await api('/api/admin/deconnexion', { methode: 'POST', sansRedirection: true }); } catch { /* on repart quand même à la connexion */ }
+    location.assign('/admin/connexion.html');
+  });
 
-charger();
+  charger();
+}

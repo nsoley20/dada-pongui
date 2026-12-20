@@ -2,6 +2,7 @@
 // La page 1 montre le plus récent en une et les 9 suivants en liste.
 import { echapper } from '../partage/morceaux.js';
 import { minutesDeLecture } from '../partage/lecture.js';
+import { carteDePublication, estPublication } from './publication.js';
 import { documentHtml, imagePhoto, couvertureConnue, baliseDate, minutesTexte, rogner } from './commun.js';
 
 export const PAR_PAGE = 10;
@@ -17,7 +18,14 @@ const VIDE = '<section class="vide bleu"><p>Les premiers articles arrivent bient
 
 const adresseDeLaPage = (n) => (n === 1 ? '/blog/' : `/blog/page/${n}/`);
 
-function une(article, photos) {
+function une(article, photos, site, vignettes) {
+  if (estPublication(article.contenu)) {
+    return [
+      '<section class="une bleu" aria-label="Dernière publication">',
+      `  <div class="pub-une">${carteDePublication({ article, photos, vignettes, site })}</div>`,
+      '</section>',
+    ].join('\n');
+  }
   const c = article.contenu;
   const couverture = couvertureConnue(c, photos);
   const resume = rogner(c.resume);
@@ -36,7 +44,8 @@ function une(article, photos) {
   ].filter(Boolean).join('\n');
 }
 
-function element(article, photos) {
+function element(article, photos, site, vignettes) {
+  if (estPublication(article.contenu)) return `    <li class="pub">${carteDePublication({ article, photos, vignettes, site })}</li>`;
   const c = article.contenu;
   const couverture = couvertureConnue(c, photos);
   const resume = rogner(c.resume);
@@ -50,12 +59,12 @@ function element(article, photos) {
   ].filter(Boolean).join('\n');
 }
 
-function precedents(articles, photos, n) {
+function precedents(articles, photos, n, site, vignettes) {
   return [
     '<section class="precedents bleu" aria-labelledby="prec">',
     `  <p class="intitule capitales" id="prec">${n === 1 ? 'Articles précédents' : 'Articles plus anciens'}</p>`,
     '  <ol class="articles">',
-    ...articles.map((a) => element(a, photos)),
+    ...articles.map((a) => element(a, photos, site, vignettes)),
     '  </ol>',
     '</section>',
   ].join('\n');
@@ -74,7 +83,7 @@ function navigation(n, total) {
   ].join('\n');
 }
 
-export function pagesDeListe({ articles, photos, site }) {
+export function pagesDeListe({ articles, photos, site, vignettes = new Map() }) {
   const total = Math.max(1, Math.ceil(articles.length / PAR_PAGE));
   return Array.from({ length: total }, (_, i) => {
     const n = i + 1;
@@ -84,8 +93,8 @@ export function pagesDeListe({ articles, photos, site }) {
     const corps = [
       TETE,
       articles.length === 0 && VIDE,
-      enUne && une(enUne, photos),
-      enListe.length > 0 && precedents(enListe, photos, n),
+      enUne && une(enUne, photos, site, vignettes),
+      enListe.length > 0 && precedents(enListe, photos, n, site, vignettes),
       total > 1 && navigation(n, total),
     ].filter(Boolean).join('\n');
     return {

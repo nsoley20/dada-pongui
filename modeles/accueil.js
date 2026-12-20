@@ -4,6 +4,7 @@
 // quand il y a des articles, et les retire sinon : l’accueil redevient alors celui d’avant le blog.
 import { echapper } from '../partage/morceaux.js';
 import { minutesDeLecture } from '../partage/lecture.js';
+import { estPublication, premierePhoto, titreDeContenu } from './publication.js';
 import { baliseDate, couvertureConnue, imagePhoto, minutesTexte, rogner } from './commun.js';
 
 // Un bloc va du début de la ligne de « blog:debut » à la fin de la ligne de « blog:fin »,
@@ -14,15 +15,17 @@ const PLACE_DE_LA_SECTION = '<!-- blog:section -->';
 
 function articleAccueil(article, photos, vedette = false) {
   const contenu = article.contenu;
-  const couverture = couvertureConnue(contenu, photos);
+  const couverture = estPublication(contenu) ? premierePhoto(contenu, photos) : couvertureConnue(contenu, photos);
+  const titre = titreDeContenu(contenu);
+  const duree = estPublication(contenu) ? '' : ` · ${minutesTexte(minutesDeLecture(contenu))}`;
   if (vedette) {
     return [
       `    <a class="ba-une" href="/blog/${echapper(article.adresse)}/">`,
       couverture && `      ${imagePhoto(couverture, { sizes: '(min-width: 900px) 52vw, 100vw' })}`,
       '      <div class="ba-texte">',
-      `        <p class="ba-date capitales">${baliseDate(article.publie_le)} · ${minutesTexte(minutesDeLecture(contenu))}</p>`,
-      `        <h3>${echapper(rogner(contenu.titre))}</h3>`,
-      '        <span class="btn">Lire l’article</span>',
+      `        <p class="ba-date capitales">${baliseDate(article.publie_le)}${duree}</p>`,
+      `        <h3>${echapper(titre)}</h3>`,
+      `        <span class="btn">${estPublication(contenu) ? 'Voir la publication' : 'Lire l’article'}</span>`,
       '      </div>',
       '    </a>',
     ].filter(Boolean).join('\n');
@@ -30,7 +33,7 @@ function articleAccueil(article, photos, vedette = false) {
   return [
     `        <li><a href="/blog/${echapper(article.adresse)}/">`,
     `          <p class="ba-date capitales">${baliseDate(article.publie_le)}</p>`,
-    `          <h3>${echapper(rogner(contenu.titre))}</h3>`,
+    `          <h3>${echapper(titre)}</h3>`,
     couverture && `          ${imagePhoto(couverture, { sizes: '(min-width: 900px) 112px, 96px' })}`,
     '        </a></li>',
   ].filter(Boolean).join('\n');

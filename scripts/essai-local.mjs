@@ -51,7 +51,8 @@ export async function essaiLocal() {
   const db = await baseEssai();
   try {
     await peupler();
-    return await construire({ site: SITE_ESSAI, lireContenu: lireContenuPublie, telecharger: telechargerEssai });
+    return await construire({ site: SITE_ESSAI, lireContenu: () => lireContenuPublie({ quand: new Date('2027-12-31T00:00:00Z') }), // les exemples sont datés de 2027
+    telecharger: telechargerEssai });
   } finally {
     await db.close();
   }

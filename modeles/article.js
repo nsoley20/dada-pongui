@@ -6,6 +6,9 @@ import {
   documentHtml, cheminsPhoto, imagePhoto, couvertureConnue, baliseDate, dateLongue, minutesTexte, rogner,
 } from './commun.js';
 import { corpsEnHtml } from './blocs.js';
+import {
+  carteDePublication, couper, estPublication, premierePhoto, titreDeContenu, titreDePublication,
+} from './publication.js';
 
 const LONGUEUR_DESCRIPTION = 160;
 
@@ -85,11 +88,11 @@ const COMMENTAIRES_APERCU = [
 function suite(precedent, photos) {
   const lignes = ['<nav class="suite bleu" aria-labelledby="suite-titre">'];
   if (precedent) {
-    const couverture = couvertureConnue(precedent.contenu, photos);
+    const couverture = estPublication(precedent.contenu) ? premierePhoto(precedent.contenu, photos) : couvertureConnue(precedent.contenu, photos);
     const image = couverture ? imagePhoto(couverture, { sizes: '84px' }) : '';
     lignes.push(
       '  <p class="intitule capitales" id="suite-titre">Article précédent</p>',
-      `  <a class="petite" href="/blog/${echapper(precedent.adresse)}/">${image}<span><span class="d capitales">${dateLongue(precedent.publie_le)}</span><strong>${echapper(rogner(precedent.contenu?.titre))}</strong></span></a>`,
+      `  <a class="petite" href="/blog/${echapper(precedent.adresse)}/">${image}<span><span class="d capitales">${dateLongue(precedent.publie_le)}</span><strong>${echapper(titreDeContenu(precedent.contenu))}</strong></span></a>`,
     );
   } else {
     lignes.push('  <p class="intitule capitales" id="suite-titre">Continuer la lecture</p>');
@@ -98,10 +101,43 @@ function suite(precedent, photos) {
   return lignes.join('\n');
 }
 
+// La page d’une publication : sa carte, la galerie, puis l’envoi, les commentaires et la suite.
+function pagePublication({ article, commentaires, precedent, photos, vignettes, site, apercu }) {
+  const c = article.contenu;
+  const chemin = `/blog/${article.adresse}/`;
+  const url = site.adresse + chemin;
+  const titre = titreDePublication(c);
+  const premiere = premierePhoto(c, photos);
+  const texte = rogner(c.texte).replace(/\s+/g, ' ');
+  const corps = [
+    apercu && '<p class="bandeau-apercu capitales">Aperçu · pas encore en ligne</p>',
+    apercu ? '<article>' : `<article data-article="${echapper(article.id)}">`,
+    '  <div class="pub-page bleu">',
+    '    <p class="meta capitales"><a href="/blog/">Blog</a></p>',
+    carteDePublication({ article: { ...article, publie_le: article.publie_le ?? new Date() }, photos, vignettes, site, mode: 'page' }),
+    '  </div>',
+    envoi(titre, url),
+    apercu ? COMMENTAIRES_APERCU : sectionCommentaires(article, commentaires),
+    '</article>',
+    suite(precedent, photos),
+  ];
+  return documentHtml({
+    titre: `${titre} · Le blog de Dada Pongui`,
+    description: texte ? couper(texte, LONGUEUR_DESCRIPTION) : '',
+    chemin,
+    image: premiere ? cheminsPhoto(premiere).grande : null,
+    genre: 'article',
+    version: apercu ? null : article.version_publiee,
+    site,
+    corps: corps.filter(Boolean).join('\n'),
+  });
+}
+
 export function pageArticle({
   article, commentaires = [], precedent = null, photos, vignettes = new Map(), site, apercu = false,
 }) {
   const c = article.contenu;
+  if (estPublication(c)) return pagePublication({ article, commentaires, precedent, photos, vignettes, site, apercu });
   const chemin = `/blog/${article.adresse}/`;
   const url = site.adresse + chemin;
   const titre = rogner(c.titre);
@@ -111,7 +147,7 @@ export function pageArticle({
 
   const corps = [
     apercu && '<p class="bandeau-apercu capitales">Aperçu · pas encore en ligne</p>',
-    '<article>',
+    apercu ? '<article>' : `<article data-article="${echapper(article.id)}">`,
     '  <header class="article-tete bleu">',
     `    <p class="meta capitales"><a href="/blog/">Blog</a> · ${baliseDate(date)} · ${minutesTexte(minutesDeLecture(c))}</p>`,
     `    <h1 class="article-titre">${echapper(titre)}</h1>`,

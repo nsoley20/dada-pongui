@@ -1,0 +1,28 @@
+/* Statistiques : les trois chiffres, le graphique des 30 jours, les articles les plus lus.
+   Pas d'icône, pas d'italique ; le graphique est un SVG dessiné à la main. */
+.chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: clamp(28px, 6vw, 44px) 0 0; padding: 0; list-style: none; }
+.chiffres li { padding: 16px 14px 14px; border-radius: calc(var(--coin) - 4px); background: var(--bleu-pale); color: var(--bleu); }
+.chiffres .nombre { display: block; font: 700 clamp(30px, 9vw, 44px)/1 var(--serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.chiffres .libelle { display: block; margin-top: 8px; font-size: 12.5px; line-height: 1.3; color: var(--encre-papier); }
+.graphique { margin: clamp(32px, 7vw, 52px) 0 0; }
+.graphique h2, .plus-lus h2 { margin: 0 0 12px; color: rgb(255 255 255 / .78); }
+.graphique svg { display: block; width: 100%; height: auto; overflow: visible; }
+.graphique .barre { fill: var(--bleu-pale); }
+.graphique .barre.vide-jour { fill: rgb(255 255 255 / .22); }
+.graphique .ligne { stroke: rgb(255 255 255 / .24); stroke-width: 1; }
+.graphique text { fill: rgb(255 255 255 / .82); font: 500 11px var(--sans); }
+.graphique .fin { text-anchor: end; }
+.graphique .milieu { text-anchor: middle; }
+.graphique .legende-graphique { margin: 10px 0 0; font-size: 15px; line-height: 1.45; color: rgb(255 255 255 / .8); }
+.plus-lus { margin-top: clamp(36px, 8vw, 56px); }
+.plus-lus ol { margin: 0; padding: 0; list-style: none; }
+.plus-lus li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 16px 0 18px; border-top: 1px solid rgb(255 255 255 / .22); }
+.plus-lus li:last-child { border-bottom: 1px solid rgb(255 255 255 / .22); }
+.plus-lus a { color: #fff; font: 600 20px/1.2 var(--serif); text-decoration: none; }
+.plus-lus a:hover { text-decoration: underline; }
+.plus-lus .lectures { grid-row: 1; grid-column: 2; font: 700 20px/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+.plus-lus .detail { grid-column: 1 / -1; margin: 0; font-size: 15px; line-height: 1.4; color: rgb(255 255 255 / .74); }
+
+/* Masqué à l’écran, lu par les lecteurs d’écran, sans élargir la page. */
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+table.visually-hidden { display: block; }

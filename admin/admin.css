@@ -397,3 +397,13 @@ ol.lettres { padding: 0; }
   .ab-page:has(#stats) { max-width: 68rem; }
 }
 .lettres > .vide { padding: 0; margin: 0; }
+
+/* Supprimer, retirer : discrets, à l’écart, jamais en or */
+.ligne-suppr { display: grid; }
+.suppr { justify-self: end; padding: 12px 2px 4px; font-size: 15px; color: rgb(255 255 255 / .74); text-decoration: underline; text-underline-offset: 3px; }
+.suppr:hover, .suppr:focus-visible { color: #fff; }
+.rangs li > .suppr { display: block; margin: -6px 0 10px auto; }
+.avis-tableau { margin: 18px 0 0; padding: 12px 16px; border-radius: 14px; background: rgb(255 255 255 / .12); color: #fff; font-size: 16px; }
+.pl-fin { display: grid; justify-items: start; gap: 4px; margin-top: 34px; padding-top: 18px; border-top: 1px solid rgb(21 37 93 / .14); }
+.pl-fin .lien { padding: 12px 0; font-size: 16px; color: var(--bleu); }
+.pl-fin .suppr { justify-self: start; padding: 12px 0; color: var(--bleu); }

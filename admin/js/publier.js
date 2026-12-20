@@ -2,6 +2,7 @@
 // Une publication est un article dont le brouillon porte genre: 'publication' (contrat du plan C).
 import { api, ErreurApi } from './api.js';
 import { televerserPhoto, MESSAGE_PAS_PARTIE } from './photos.js';
+import { confirmer } from './confirmer.js';
 import { reconnaitre, infosDuLien, NOM_DES_SOURCES, MESSAGES_INCONNU } from './medias.js';
 import { echapper } from '../../partage/morceaux.js';
 
@@ -144,9 +145,10 @@ function demarrer() {
   const params = new URLSearchParams(location.search);
   const etat = {
     id: params.get('id'), version: 0, doc: docVide(), photos: {}, programme: null, personnes: [],
-    rev: 0, enAttente: false, envoi: null, horsLigne: false, refuse: false, motif: '', bloque: false, minuteur: 0, serveur: null,
+    rev: 0, enAttente: false, envoi: null, horsLigne: false, refuse: false, motif: '', enLigne: false, bloque: false, minuteur: 0, serveur: null,
     mention: null, ouvertDepuis: params.get('ouvrir'),
   };
+  const OUVERTE = Boolean(new URLSearchParams(location.search).get('id'));
   const cleLocale = () => `dp-publication-${etat.id || 'nouveau'}`;
   const statut = (t) => { $('etat').textContent = t; };
   const lireLocal = () => { try { return JSON.parse(localStorage.getItem(cleLocale())); } catch { return null; } };
@@ -188,6 +190,7 @@ function demarrer() {
           const cree = await api('/api/admin/articles', { methode: 'POST', keepalive });
           const ancienne = cleLocale();
           etat.id = cree.id;
+          majFin();
           etat.version = cree.version;
           try { localStorage.removeItem(ancienne); } catch { /* sans stockage */ }
           history.replaceState(null, '', `?id=${encodeURIComponent(cree.id)}`);
@@ -221,7 +224,8 @@ function demarrer() {
 
   async function vider() {
     for (let i = 0; i < 3 && (etat.enAttente || etat.envoi); i++) {
-      if (etat.bloque || etat.horsLigne || etat.refuse) break;
+      // Une coupure passée ne doit pas empêcher d’essayer : une tentative, puis on s’arrête.
+      if (etat.bloque || etat.refuse || (etat.horsLigne && i > 0)) break;
       await envoyer();
     }
   }
@@ -240,6 +244,7 @@ function demarrer() {
     $('conflit').showModal();
   }
   const secours = (nom, doc) => { try { localStorage.setItem(`dp-secours-${etat.id}-${nom}`, JSON.stringify({ doc, t: Date.now() })); } catch { /* sans stockage */ } };
+  $('conflit').addEventListener('cancel', (e) => e.preventDefault());
   $('conflit-garder').addEventListener('click', () => {
     secours('autre', etat.serveur.brouillon);
     etat.version = etat.serveur.version;
@@ -315,7 +320,7 @@ function demarrer() {
   function ajouterPersonne(nom) {
     const n = nom.trim().slice(0, MAX_NOM);
     if (!n || etat.doc.personnes.some((p) => sansAccent(p) === sansAccent(n))) { change(); return; }
-    if (etat.doc.personnes.length >= MAX_PERSONNES) { avis(`Dix personnes au plus.`); return; }
+    if (etat.doc.personnes.length >= MAX_PERSONNES) { avis(`Dix personnes au plus.`); change(); return; }
     etat.doc.personnes.push(n);
     change();
   }
@@ -358,7 +363,7 @@ function demarrer() {
     const p = etat.doc.photos[Number(li.dataset.i)];
     if (!p) return;
     if (e.target.name === 'legende') p.legende = e.target.value.slice(0, 200);
-    if (e.target.name === 'description') p.description = e.target.value.slice(0, 1000);
+    if (e.target.name === 'description') p.description = e.target.value.slice(0, 500);
     etat.rev++; etat.enAttente = true; garderLocal(true);
     clearTimeout(etat.minuteur);
     etat.minuteur = setTimeout(() => envoyer(), DELAI_ENVOI);
@@ -512,6 +517,7 @@ function demarrer() {
     const d = etat.doc;
     if (depuisServeur || zone.value !== d.texte) zone.value = d.texte;
     ajusterTexte();
+    majFin();
     const fondOk = fondPossible(d);
     document.querySelectorAll('.fonds [data-fond]').forEach((b) => {
       const actif = (d.fond ?? 'aucun') === b.dataset.fond;
@@ -524,7 +530,7 @@ function demarrer() {
       const u = etat.photos[p.photo];
       return `<li data-i="${i}"><div class="ph-image">${u ? `<img src="${echapper(u.url_petite)}" alt="">` : ''}</div>
         <div class="ph-champs"><label>Légende<input name="legende" maxlength="200" value="${echapper(p.legende)}"></label>
-        <label>Description<textarea name="description" rows="2" maxlength="1000">${echapper(p.description)}</textarea></label>
+        <label>Description<textarea name="description" rows="2" maxlength="500">${echapper(p.description)}</textarea></label>
         <div class="ph-actions"><button type="button" data-act="avant" ${i === 0 ? 'disabled' : ''}>Avant</button><button type="button" data-act="apres" ${i === d.photos.length - 1 ? 'disabled' : ''}>Après</button><button type="button" data-act="retirer">Retirer</button></div></div></li>`;
     }).join('');
     const m = mosaique(d.photos.length);
@@ -543,7 +549,7 @@ function demarrer() {
     etiquette('b-prog', Boolean(etat.programme), etat.programme ? new Date(etat.programme).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'plus tard');
     $('lien-retirer').hidden = !d.media;
     $('lien-actuel').textContent = d.media ? `${NOM_DES_SOURCES[d.media.source] ?? ''}${d.media.titre ? ` : ${d.media.titre}` : ''}` : '';
-    $('publier').textContent = etat.programme ? 'Programmer' : 'Publier';
+    $('publier').textContent = libellePublier();
     $('prog-retirer').hidden = !etat.programme;
     $('programme-resume').hidden = !etat.programme;
     if (etat.programme) $('programme-resume').textContent = `Prévue le ${new Date(etat.programme).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })}. ${phraseDeProgramme(etat.programme) ?? ''}`.trim();
@@ -553,13 +559,13 @@ function demarrer() {
 
   /* ----- publier ----- */
   $('publier').addEventListener('click', async () => {
-    const erreur = (t) => { $('pub-erreur').textContent = t; $('pub-erreur').hidden = false; $('publier').disabled = false; $('publier').textContent = etat.programme ? 'Programmer' : 'Publier'; };
+    const erreur = (t) => { $('pub-erreur').textContent = t; $('pub-erreur').hidden = false; $('publier').disabled = false; $('publier').textContent = libellePublier(); };
     $('pub-erreur').hidden = true;
     if (!peutPublier(etat.doc)) { erreur(MESSAGE_VIDE); return; }
     if (etat.programme && new Date(etat.programme) <= new Date()) { erreur('Le moment choisi est passé. Touchez « Programmer » pour en choisir un autre.'); return; }
     $('publier').disabled = true;
     change();
-    $('publier').textContent = etat.programme ? 'Programmation…' : 'Publication…';
+    $('publier').textContent = etat.programme ? 'Programmation…' : etat.enLigne ? 'Mise à jour…' : 'Publication…';
     await vider();
     if (etat.horsLigne) { erreur('Pas de réseau pour le moment. Votre texte est gardé : réessayez au retour du réseau.'); return; }
     if (etat.refuse && etat.motif) { erreur(etat.motif); return; }
@@ -579,6 +585,50 @@ function demarrer() {
   });
   $('fermer').addEventListener('click', async () => { await vider(); location.assign('/admin/'); });
 
+  /* ----- retirer du site, supprimer ----- */
+  function libellePublier() { return etat.programme ? 'Programmer' : etat.enLigne ? 'Mettre à jour' : 'Publier'; }
+  function majFin() {
+    document.querySelector('.pl-tete h1').textContent = etat.enLigne || OUVERTE ? 'Modifier la publication' : 'Créer une publication';
+    $('pl-fin').hidden = !etat.id;
+    $('retirer-site').hidden = !etat.enLigne;
+  }
+  $('supprimer').addEventListener('click', async () => {
+    const ok = await confirmer({
+      titre: `Supprimer cette publication${NBSP}?`,
+      texte: etat.enLigne ? 'Elle disparaîtra du site et du back office, avec ses commentaires.' : 'Elle disparaîtra pour de bon.',
+      oui: 'Supprimer définitivement',
+    });
+    if (!ok) return;
+    clearTimeout(etat.minuteur);
+    etat.bloque = true; // plus aucun enregistrement : la publication s’en va
+    try {
+      if (etat.envoi) await etat.envoi.catch(() => {});
+      await api(`/api/admin/articles/${encodeURIComponent(etat.id)}`, { methode: 'DELETE' });
+      etat.enAttente = false;
+      try { localStorage.removeItem(cleLocale()); } catch { /* sans stockage */ }
+      location.assign('/admin/');
+    } catch (e) {
+      etat.bloque = false;
+      if (e.status === 404) { etat.enAttente = false; location.assign('/admin/'); return; }
+      avis(e.message);
+    }
+  });
+  $('retirer-site').addEventListener('click', async () => {
+    const ok = await confirmer({
+      titre: `Retirer du site${NBSP}?`,
+      texte: 'Elle ne sera plus visible sur le blog. Elle reste ici, et vous pourrez la publier de nouveau.',
+      oui: 'Retirer du site',
+      non: 'Non, la laisser',
+    });
+    if (!ok) return;
+    try {
+      const r = await api(`/api/admin/articles/${encodeURIComponent(etat.id)}/retirer`, { methode: 'POST' });
+      etat.enLigne = false;
+      rendre();
+      avis(r?.message ?? 'Retiré. Elle disparaîtra du site dans une minute.');
+    } catch (e) { avis(e.message); }
+  });
+
   /* ----- ouverture ----- */
   async function ouvrirLaPage() {
     chargerPersonnes();
@@ -591,7 +641,7 @@ function demarrer() {
     }
     const local = lireLocal();
     let doc = serveur?.brouillon;
-    if (serveur) { etat.version = serveur.version; etat.photos = { ...(serveur.photos ?? {}) }; }
+    if (serveur) { etat.version = serveur.version; etat.photos = { ...(serveur.photos ?? {}) }; etat.enLigne = Boolean(serveur.en_ligne); etat.programme = serveur.programme_le ?? null; }
     if (local?.enAttente && local.doc && (!serveur || local.t > Date.parse(serveur.modifie_le))) {
       doc = local.doc; etat.version = local.version ?? etat.version; etat.enAttente = true;
     } else if (!serveur && etat.id && local?.doc) { doc = local.doc; etat.version = local.version ?? 0; }

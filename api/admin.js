@@ -111,6 +111,7 @@ export function creerGestionnaire({ appeler = (...a) => fetch(...a), maintenant 
     return repondre(res, 200, {
       id: a.id, adresse: a.adresse, brouillon: a.brouillon, version: a.version,
       en_ligne: a.en_ligne !== null, modifie_le: a.modifie_le, mis_a_jour_le: a.mis_a_jour_le, photos,
+      programme_le: a.en_ligne !== null && a.publie_le && new Date(a.publie_le) > maintenant() ? new Date(a.publie_le).toISOString() : null,
     });
   }
 

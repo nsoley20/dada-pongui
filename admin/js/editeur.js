@@ -275,6 +275,7 @@ function demarrer() {
         if (e.status === 409 && e.donnees?.conflit) { ouvrirConflit(e.donnees.serveur); return; }
         if (e.status === 401) { statut('Hors ligne'); return; }
         etat.refuse = e.status === 400 || e.status === 404;
+        etat.motif = e.message;
         statut('Pas enregistré');
         avis(e.status === 404 ? 'Cet article n’existe plus. Votre texte est gardé sur ce téléphone.' : e.message, null, 9000);
       }
@@ -284,7 +285,7 @@ function demarrer() {
 
   async function vider() {
     for (let i = 0; i < 3 && (etat.enAttente || etat.envoi); i++) {
-      if (etat.bloque || etat.horsLigne || etat.refuse) break;
+      if (etat.bloque || etat.refuse || (etat.horsLigne && i > 0)) break;
       await envoyer();
     }
   }
@@ -336,16 +337,16 @@ function demarrer() {
       li.innerHTML = '<div class="texte" contenteditable="true" role="textbox" aria-label="Intertitre"></div>';
       li.querySelector('.texte').textContent = b.texte ?? '';
     } else if (b.type === 'parole') {
-      li.innerHTML = `<div class="parole"><textarea class="texte" rows="2" aria-label="La parole ou le verset" placeholder="«${NBSP}La parole ou le verset${NBSP}»"></textarea>
-        <div class="pied-carte"><input aria-label="Référence du passage" placeholder="Référence, si c’est un verset"><img src="/assets/charte/dp-monogramme-blanc.svg" alt=""></div></div>`;
+      li.innerHTML = `<div class="parole"><textarea class="texte" rows="2" maxlength="2000" aria-label="La parole ou le verset" placeholder="«${NBSP}La parole ou le verset${NBSP}»"></textarea>
+        <div class="pied-carte"><input maxlength="200" aria-label="Référence du passage" placeholder="Référence, si c’est un verset"><img src="/assets/charte/dp-monogramme-blanc.svg" alt=""></div></div>`;
       li.querySelector('textarea').value = b.texte ?? '';
       li.querySelector('.pied-carte input').value = b.reference ?? '';
     } else if (b.type === 'photo') {
       li.innerHTML = `<span class="ed-etiquette">Photo</span><img alt="" hidden>
         <div class="envoi-photo" style="--fait: 0%" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Envoi de la photo" hidden>${PICTO_RONDE}</div>
         <p class="envoi-texte capitales" hidden></p>
-        <label class="ed-champ"><input data-champ="legende" placeholder="Une phrase sous la photo"><span class="ed-etiquette">Légende · facultatif</span></label>
-        <label class="ed-champ"><input data-champ="description" placeholder="Ce que montre la photo"><span class="ed-etiquette">Description · lue aux personnes qui ne voient pas l’image</span></label>`;
+        <label class="ed-champ"><input data-champ="legende" maxlength="300" placeholder="Une phrase sous la photo"><span class="ed-etiquette">Légende · facultatif</span></label>
+        <label class="ed-champ"><input data-champ="description" maxlength="500" placeholder="Ce que montre la photo"><span class="ed-etiquette">Description · lue aux personnes qui ne voient pas l’image</span></label>`;
       li.querySelector('[data-champ="legende"]').value = b.legende ?? '';
       li.querySelector('[data-champ="description"]').value = b.description ?? '';
       const p = etat.photos[b.photo];
@@ -906,9 +907,11 @@ function demarrer() {
     const erreur = (t) => { $('pub-erreur').textContent = t; $('pub-erreur').hidden = false; $('pub-go').disabled = false; };
     $('pub-go').disabled = true;
     $('pub-erreur').hidden = true;
-    if (!unLigne($('titre').value) || !collecter().blocs.length) { erreur('Ajoutez un titre avant de publier.'); return; }
+    if (!unLigne($('titre').value)) { erreur('Ajoutez un titre avant de publier.'); return; }
+    if (!collecter().blocs.length) { erreur('Écrivez au moins un paragraphe avant de publier.'); return; }
     await vider();
     if (etat.horsLigne) { erreur('Pas de réseau pour le moment. Votre texte est gardé : réessayez au retour du réseau.'); return; }
+    if (etat.refuse && etat.motif) { erreur(etat.motif); return; }
     if (etat.enAttente || !etat.id) { erreur('Cela n’a pas marché. Votre texte est gardé : réessayez dans un instant.'); return; }
     try {
       const r = await api(`/api/admin/articles/${encodeURIComponent(etat.id)}/publier`, { methode: 'POST' });

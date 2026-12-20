@@ -16,6 +16,7 @@ export class ErreurApi extends Error {
 // Renvoie le JSON (null pour une réponse vide). Lève une ErreurApi sinon.
 export async function api(chemin, { methode = 'GET', corps, keepalive = false, sansRedirection = false } = {}) {
   const options = { method: methode, credentials: 'same-origin', headers: { Accept: 'application/json' }, keepalive };
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') options.signal = AbortSignal.timeout(25000);
   if (corps !== undefined) {
     options.headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify(corps);

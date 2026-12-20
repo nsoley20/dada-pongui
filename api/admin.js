@@ -119,7 +119,7 @@ export function creerGestionnaire({ appeler = (...a) => fetch(...a), maintenant 
     if (corps.invalide || !Number.isInteger(corps.version)) return erreur(res, 400, MESSAGES.illisible);
     const existantes = new Set((await photosPar(photosCitees(corps.brouillon))).map((p) => p.id));
     const { document, erreur: message } = validerBrouillon(corps.brouillon, existantes);
-    if (message) return erreur(res, 400, message);
+    if (message) { console.warn('Enregistrement refusé :', message); return erreur(res, 400, message); }
     const lignes = await requete(
       `update articles set brouillon = $2::jsonb, version = version + 1, modifie_le = now()
         where id = $1 and version = $3 returning version, modifie_le`,

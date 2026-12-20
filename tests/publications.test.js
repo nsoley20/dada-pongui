@@ -50,6 +50,8 @@ test('validation : limites et fond', () => {
   assert.match(validerBrouillon(pub({ lieu: 'a'.repeat(81) })).erreur, /lieu/);
   assert.match(validerBrouillon(pub({ media: { type: 'video', url: 'https://exemple.org/x' } })).erreur, /pas reconnu/);
   assert.equal(validerBrouillon(pub({ fond: 'or' })).document.fond, 'or');
+  // Un fond vide (ancien plateau) vaut « aucun fond », sans refuser l’enregistrement.
+  assert.equal(validerBrouillon(pub({ fond: '' })).document.fond, null);
   assert.equal(validerBrouillon(pub({ fond: 'or', texte: 'a'.repeat(201) })).document.fond, null);
   assert.equal(validerBrouillon(pub({ fond: 'or', photos: [{ photo: PHOTO }] }), P).document.fond, null);
   assert.equal(validerBrouillon(pub({ fond: 'or', media: { type: 'video', url: 'https://youtu.be/dQw4w9WgXcQ', titre: '' } })).document.fond, null);

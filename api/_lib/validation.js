@@ -154,7 +154,7 @@ function validerPublication(doc, existantes) {
     if ((p.texte ?? '').trim() !== '') parole = { texte: p.texte, reference: p.reference ?? '' };
   }
 
-  const fondVoulu = doc.fond ?? null;
+  const fondVoulu = doc.fond || null;
   if (fondVoulu !== null && fondVoulu !== 'bleu' && fondVoulu !== 'or') return { erreur: 'Ce fond n’existe pas.' };
   const fond = fondVoulu && texte.trim() !== '' && longueur(texte.trim()) <= L.fond && photos.length === 0 && media === null ? fondVoulu : null;
 

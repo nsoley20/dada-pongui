@@ -144,7 +144,7 @@ function demarrer() {
   const params = new URLSearchParams(location.search);
   const etat = {
     id: params.get('id'), version: 0, doc: docVide(), photos: {}, programme: null, personnes: [],
-    rev: 0, enAttente: false, envoi: null, horsLigne: false, refuse: false, bloque: false, minuteur: 0, serveur: null,
+    rev: 0, enAttente: false, envoi: null, horsLigne: false, refuse: false, motif: '', bloque: false, minuteur: 0, serveur: null,
     mention: null, ouvertDepuis: params.get('ouvrir'),
   };
   const cleLocale = () => `dp-publication-${etat.id || 'nouveau'}`;
@@ -164,6 +164,7 @@ function demarrer() {
   function change() {
     etat.rev++;
     etat.enAttente = true;
+    etat.refuse = false;
     garderLocal(true);
     rendre();
     clearTimeout(etat.minuteur);
@@ -194,6 +195,8 @@ function demarrer() {
         const rep = await api(`/api/admin/articles/${encodeURIComponent(etat.id)}`, { methode: 'PUT', corps: { brouillon: doc, version: etat.version }, keepalive });
         etat.version = rep.version;
         etat.horsLigne = false;
+        etat.refuse = false;
+        etat.motif = '';
         document.body.classList.remove('est-hors-ligne');
         if (rev === etat.rev) {
           etat.enAttente = false;
@@ -208,6 +211,7 @@ function demarrer() {
         if (e.status === 409 && e.donnees?.conflit) { ouvrirConflit(e.donnees.serveur); return; }
         if (e.status === 401) { statut('Hors ligne'); return; }
         etat.refuse = e.status === 400 || e.status === 404;
+        etat.motif = e.message;
         statut('Pas enregistré');
         avis(e.status === 404 ? 'Cette publication n’existe plus. Votre texte est gardé sur ce téléphone.' : e.message);
       }
@@ -317,7 +321,7 @@ function demarrer() {
   }
 
   /* ----- le fond ----- */
-  document.querySelectorAll('[data-fond]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.fonds [data-fond]').forEach((b) => b.addEventListener('click', () => {
     if (!fondPossible(etat.doc)) return;
     etat.doc.fond = b.dataset.fond === 'aucun' ? null : b.dataset.fond;
     change();
@@ -509,7 +513,7 @@ function demarrer() {
     if (depuisServeur || zone.value !== d.texte) zone.value = d.texte;
     ajusterTexte();
     const fondOk = fondPossible(d);
-    document.querySelectorAll('[data-fond]').forEach((b) => {
+    document.querySelectorAll('.fonds [data-fond]').forEach((b) => {
       const actif = (d.fond ?? 'aucun') === b.dataset.fond;
       b.setAttribute('aria-pressed', String(actif));
       b.disabled = !fondOk;
@@ -549,14 +553,16 @@ function demarrer() {
 
   /* ----- publier ----- */
   $('publier').addEventListener('click', async () => {
-    const erreur = (t) => { $('pub-erreur').textContent = t; $('pub-erreur').hidden = false; $('publier').disabled = false; };
+    const erreur = (t) => { $('pub-erreur').textContent = t; $('pub-erreur').hidden = false; $('publier').disabled = false; $('publier').textContent = etat.programme ? 'Programmer' : 'Publier'; };
     $('pub-erreur').hidden = true;
     if (!peutPublier(etat.doc)) { erreur(MESSAGE_VIDE); return; }
     if (etat.programme && new Date(etat.programme) <= new Date()) { erreur('Le moment choisi est passé. Touchez « Programmer » pour en choisir un autre.'); return; }
     $('publier').disabled = true;
     change();
+    $('publier').textContent = etat.programme ? 'Programmation…' : 'Publication…';
     await vider();
     if (etat.horsLigne) { erreur('Pas de réseau pour le moment. Votre texte est gardé : réessayez au retour du réseau.'); return; }
+    if (etat.refuse && etat.motif) { erreur(etat.motif); return; }
     if (etat.enAttente || !etat.id) { erreur('Cela n’a pas marché. Votre texte est gardé : réessayez dans un instant.'); return; }
     try {
       const r = await api(`/api/admin/articles/${encodeURIComponent(etat.id)}/publier`, { methode: 'POST', corps: { programme_le: etat.programme } });

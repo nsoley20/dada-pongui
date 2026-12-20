@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
   tailleDuTexte, titreDuTexte, mosaique, mentionEnCours, proposerPersonnes, insererNom,
   listeDeNoms, phraseDeProgramme, normaliser, fondPossible, peutPublier,
@@ -70,4 +71,12 @@ test('le tableau ouvre une publication dans l’éditeur rapide', () => {
   assert.equal(pageDEdition({ id: 'a1', genre: 'publication' }), '/admin/publier.html?id=a1');
   assert.equal(pageDEdition({ id: 'a1' }), '/admin/editeur.html?id=a1');
   assert.equal(titreAffiche({ genre: 'publication', titre: '', debut: 'Quoi de neuf' }), 'Quoi de neuf');
+});
+
+test('plateau : seuls les boutons de fond changent le fond, pas le champ de texte', () => {
+  const js = fs.readFileSync(new URL('../admin/js/publier.js', import.meta.url), 'utf8');
+  assert.ok(!js.includes("querySelectorAll('[data-fond]')"));
+  assert.match(js, /querySelectorAll\('\.fonds \[data-fond\]'\)/);
+  // Un refus d’enregistrement ne bloque plus le bouton Publier : une modification le lève.
+  assert.match(js, /etat\.enAttente = true;\n\s*etat\.refuse = false;/);
 });
